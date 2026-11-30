@@ -73,6 +73,7 @@ export class JwtInterceptorService implements HttpInterceptor {
       '/user/sendEmail',
       '/user/resetPassword',
       '/user/getbyRole/Medecin',
+      '/specialites',
       '/rendezvous/demandeRDV',
       '/rendezvous/creneauxPris/',
       '/creneaux',
