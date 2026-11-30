@@ -14,7 +14,9 @@ export function normalizeSearch(value: string | null | undefined): string {
 }
 
 /**
- * Specialties whose label, patient hint or keywords contain the query (accents ignored).
+ * Specialties whose label, patient hint or keywords contain the query (accents ignored), best first:
+ * a word of the name starting with the query ("dent" -> Médecin Dentiste), then the name containing
+ * it, then hint / keyword matches; alphabetical within each group.
  * `keepSlug` (the current value) always stays in the list so a select keeps showing it.
  */
 export function searchSpecialites(list: Specialite[], query: string, keepSlug?: string | null): Specialite[] {
@@ -22,10 +24,24 @@ export function searchSpecialites(list: Specialite[], query: string, keepSlug?: 
   if (!q) {
     return list;
   }
-  return list.filter((s) => s.slug === keepSlug
-    || normalizeSearch(s.label).indexOf(q) !== -1
-    || normalizeSearch(s.hint).indexOf(q) !== -1
-    || normalizeSearch(s.keywords).indexOf(q) !== -1);
+  const rank = (s: Specialite): number => {
+    const label = normalizeSearch(s.label);
+    if (label.split(/[\s\-'()]+/).some((word) => word.indexOf(q) === 0)) {
+      return 0;
+    }
+    if (label.indexOf(q) !== -1) {
+      return 1;
+    }
+    if (normalizeSearch(s.hint).indexOf(q) !== -1 || normalizeSearch(s.keywords).indexOf(q) !== -1) {
+      return 2;
+    }
+    return s.slug === keepSlug ? 3 : -1;
+  };
+  return list
+    .map((s, index) => ({ s, index, rank: rank(s) }))
+    .filter((item) => item.rank !== -1)
+    .sort((x, y) => x.rank - y.rank || x.index - y.index)
+    .map((item) => item.s);
 }
 
 /** Label of a slug, for a select's trigger text. */
