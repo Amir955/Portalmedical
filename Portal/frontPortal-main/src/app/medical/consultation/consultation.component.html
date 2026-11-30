@@ -472,7 +472,16 @@
 
                 <mat-form-field appearance="fill" class="full-width">
                   <mat-label>Destinataire</mat-label>
-                  <input matInput [(ngModel)]="letterDraft.recipient" placeholder="ex. Dr. Ben Salah, cardiologue" />
+                  <input matInput [(ngModel)]="letterDraft.recipient" placeholder="ex. Dr Ben Salah" />
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" class="full-width">
+                  <mat-label>Spécialité du confrère</mat-label>
+                  <input matInput [(ngModel)]="letterDraft.recipientSpecialty" list="confrere-specialites"
+                         placeholder="ex. Cardiologue" autocomplete="off" />
+                  <datalist id="confrere-specialites">
+                    <option *ngFor="let label of specialtyLabels" [value]="label"></option>
+                  </datalist>
                 </mat-form-field>
 
                 <mat-form-field appearance="fill" class="full-width">
@@ -505,6 +514,7 @@
                   </header>
                   <p class="doc-preview__label">À l’attention de</p>
                   <p class="doc-preview__patient">{{ letterDraft.recipient || 'Mon cher confrère' }}</p>
+                  <p class="doc-preview__text" *ngIf="letterDraft.recipientSpecialty">{{ letterDraft.recipientSpecialty }}</p>
                   <p class="doc-preview__text"><strong>Objet :</strong> {{ letterDraft.subject || '—' }}</p>
                   <p class="doc-preview__label">Résumé clinique</p>
                   <p class="doc-preview__text" [class.is-empty]="!letterDraft.resume">

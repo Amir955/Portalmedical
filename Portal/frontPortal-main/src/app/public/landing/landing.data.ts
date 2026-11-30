@@ -49,9 +49,21 @@ export function scrollToSection(id: string): void {
   }
 }
 
-/** Specialty shown for a doctor (same default as the booking page). */
-export function doctorSpecialty(doctor: { specialite?: string }): string {
-  return doctor.specialite || 'Médecine générale';
+/** Specialty shown for a doctor (doctors without one were general practitioners). */
+export function doctorSpecialty(doctor: { specialiteLabel?: string }): string {
+  return doctor.specialiteLabel || 'Médecin généraliste';
+}
+
+/** Slug of a doctor's specialty, used in search links (?specialite=cardiologue). */
+export function doctorSpecialtySlug(doctor: { specialite?: string }): string {
+  return doctor.specialite || 'generaliste';
+}
+
+/** Specialty filter options: only the specialties of the listed doctors, sorted by label. */
+export function specialtyFilterOptions(doctors: { specialite?: string; specialiteLabel?: string }[]): { value: string; label: string }[] {
+  const options = new Map<string, string>();
+  (doctors || []).forEach((doctor) => options.set(doctorSpecialtySlug(doctor), doctorSpecialty(doctor)));
+  return Array.from(options, ([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label, 'fr'));
 }
 
 export function doctorLocation(doctor: { ville?: string; gouvernerat?: any }): string {

@@ -3,7 +3,7 @@ package com.example.PortalMedical.DTO;
 /**
  * Content typed by the doctor for a certificate or a letter. Each document uses only its own fields:
  * certificat médical (repos, note), certificat d'aptitude (profession, etatSante, note),
- * lettre à un confrère (recipient, subject, resume, request).
+ * lettre à un confrère (recipient, recipientSpecialty, subject, resume, request).
  */
 public class DocumentPdfRequest {
 
@@ -12,6 +12,7 @@ public class DocumentPdfRequest {
 	private String profession;
 	private String etatSante;
 	private String recipient;
+	private String recipientSpecialty;
 	private String subject;
 	private String resume;
 	private String request;
@@ -54,6 +55,14 @@ public class DocumentPdfRequest {
 
 	public void setRecipient(String recipient) {
 		this.recipient = recipient;
+	}
+
+	public String getRecipientSpecialty() {
+		return recipientSpecialty;
+	}
+
+	public void setRecipientSpecialty(String recipientSpecialty) {
+		this.recipientSpecialty = recipientSpecialty;
 	}
 
 	public String getSubject() {

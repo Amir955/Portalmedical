@@ -3,6 +3,8 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { AccountService } from '../../../core/services/account.service';
+import { SpecialiteService } from '../../../core/services/specialite.service';
+import { Specialite } from 'src/models/specialite';
 
 /** Staff sign-up page (médecin or secrétaire). */
 @Component({
@@ -19,17 +21,21 @@ export class InscriptionComponent {
   submitting = false;
   /** Shown inside the form until the user edits it. */
   formError = '';
+  specialites: Specialite[] = [];
 
   constructor(
     private formBuilder: FormBuilder,
     private accountService: AccountService,
     private toastr: ToastrService,
-    private router: Router
+    private router: Router,
+    specialiteService: SpecialiteService
   ) {
+    specialiteService.getAll().subscribe((list) => this.specialites = list);
     this.inscriptionForm = this.formBuilder.group({
       nom: ['', Validators.required],
       prenom: ['', Validators.required],
       age: ['', Validators.required],
+      specialite: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(this.minLength)]],
       // Public sign-up is for doctors; secretaries are created by their doctor.

@@ -42,7 +42,7 @@
         <mat-icon aria-hidden="true">medical_services</mat-icon>
         <select name="specialite" [(ngModel)]="specialite">
           <option value="">Toutes les spécialités</option>
-          <option *ngFor="let s of specialites" [value]="s">{{ s }}</option>
+          <option *ngFor="let s of specialites" [value]="s.value">{{ s.label }}</option>
         </select>
       </span>
     </label>

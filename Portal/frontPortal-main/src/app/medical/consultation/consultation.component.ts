@@ -7,6 +7,7 @@ import { Patient } from 'src/models/Patient';
 import { FicheConsultation } from 'src/models/FicheConsultation';
 import { ConsultationService, DocumentPdfType } from '../../core/services/consultation.service';
 import { PatientService } from '../../core/services/patient.service';
+import { SpecialiteService } from '../../core/services/specialite.service';
 import {
   ConsultationSectionKey,
   ConsultationWorkspaceService
@@ -99,8 +100,12 @@ export class ConsultationComponent implements OnInit, OnDestroy {
 
   generatingPdf = false;
 
+  /** Suggestions for the colleague's specialty (free text is still allowed). */
+  specialtyLabels: string[] = [];
+
   letterDraft = {
     recipient: '',
+    recipientSpecialty: '',
     subject: '',
     resume: '',
     request: ''
@@ -119,8 +124,10 @@ export class ConsultationComponent implements OnInit, OnDestroy {
     private workspace: ConsultationWorkspaceService,
     private route: ActivatedRoute,
     private fb: FormBuilder,
-    private toast: ToastrService
+    private toast: ToastrService,
+    specialiteService: SpecialiteService
   ) {
+    specialiteService.getAll().subscribe((list) => this.specialtyLabels = list.map((s) => s.label));
     this.ficheForm = this.fb.group({
       matriculecnam: [''],
       causedeconsultation: ['', Validators.required],
@@ -365,6 +372,7 @@ export class ConsultationComponent implements OnInit, OnDestroy {
       lettre: {
         payload: {
           recipient: this.letterDraft.recipient,
+          recipientSpecialty: this.letterDraft.recipientSpecialty,
           subject: this.letterDraft.subject,
           resume: this.letterDraft.resume,
           request: this.letterDraft.request
@@ -443,6 +451,7 @@ export class ConsultationComponent implements OnInit, OnDestroy {
     };
     this.letterDraft = {
       recipient: '',
+      recipientSpecialty: '',
       subject: '',
       resume: '',
       request: ''

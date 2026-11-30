@@ -62,6 +62,7 @@ public class UserServiceImpl implements UserService {
             user.setPassword(null);
             user.setCreationDate(new java.util.Date());
             user.setRole(Role.Patient);
+            user.setSpecialite(null);
             userRepository.save(user);
         }
         return UserDTO;
@@ -80,6 +81,12 @@ public class UserServiceImpl implements UserService {
         user.setRole(existing.getRole());
         user.setCreationDate(existing.getCreationDate());
         user.setMedecinId(existing.getMedecinId());
+        // Only doctors have a specialty; an update that leaves it out keeps the current one.
+        if (existing.getRole() != Role.Medecin) {
+            user.setSpecialite(null);
+        } else if (user.getSpecialite() == null) {
+            user.setSpecialite(existing.getSpecialite());
+        }
         userRepository.save(user);
         return modelMapper.map(user, UserDTO.class);
     }

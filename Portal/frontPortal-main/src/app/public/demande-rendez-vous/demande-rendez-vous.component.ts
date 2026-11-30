@@ -7,6 +7,7 @@ import { UserEntity } from '../../../models/userEntity';
 import { AccountService } from '../../core/services/account.service';
 import { RendezVousService } from '../../core/services/rendez-vous.service';
 import { CalendrierPublic, Creneaux, PlanningService } from '../../core/services/planning.service';
+import { doctorSpecialty, doctorSpecialtySlug, specialtyFilterOptions } from '../landing/landing.data';
 
 @Component({
   selector: 'app-demande-rendez-vous',
@@ -36,7 +37,8 @@ export class DemandeRendezVousComponent implements OnInit {
     return reason ? 'cal-' + reason : '';
   }
 
-  specialtyOptions: string[] = [];
+  /** Specialties of the listed doctors: value = slug, label shown. */
+  specialtyOptions: { value: string; label: string }[] = [];
   locationOptions: string[] = [];
 
   selectedDoctor: UserEntity | null = null;
@@ -190,7 +192,7 @@ export class DemandeRendezVousComponent implements OnInit {
       this.medecins = (data || []).slice().sort((a, b) =>
         this.getDoctorDisplayName(a).localeCompare(this.getDoctorDisplayName(b))
       );
-      this.specialtyOptions = this.buildUniqueOptions(this.medecins.map((doctor) => this.getDoctorSpecialty(doctor)));
+      this.specialtyOptions = specialtyFilterOptions(this.medecins);
       this.locationOptions = this.buildUniqueOptions(this.medecins.map((doctor) => this.getDoctorLocation(doctor)));
       this.applyFilters();
       this.applyLinkParams();
@@ -206,7 +208,7 @@ export class DemandeRendezVousComponent implements OnInit {
     if (q) {
       this.filterQuery = q;
     }
-    if (specialite && this.specialtyOptions.indexOf(specialite) !== -1) {
+    if (specialite && this.specialtyOptions.some((option) => option.value === specialite)) {
       this.selectedSpecialty = specialite;
     }
     if (ville && this.locationOptions.indexOf(ville) !== -1) {
@@ -284,7 +286,7 @@ export class DemandeRendezVousComponent implements OnInit {
       ].join(' '));
 
       const matchesQuery = !query || haystack.indexOf(query) !== -1;
-      const matchesSpecialty = this.selectedSpecialty === 'all' || specialty === this.selectedSpecialty;
+      const matchesSpecialty = this.selectedSpecialty === 'all' || doctorSpecialtySlug(doctor) === this.selectedSpecialty;
       const matchesLocation = this.selectedLocation === 'all' || location === this.selectedLocation;
 
       return matchesQuery && matchesSpecialty && matchesLocation;
@@ -527,8 +529,7 @@ export class DemandeRendezVousComponent implements OnInit {
   }
 
   getDoctorSpecialty(doctor: UserEntity): string {
-    const specialty = doctor.specialite || (doctor as any).speciality || (doctor as any).specialiteMedecin;
-    return specialty || 'Médecine générale';
+    return doctorSpecialty(doctor);
   }
 
   getDoctorLocation(doctor: UserEntity): string {

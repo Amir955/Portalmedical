@@ -40,6 +40,23 @@ public class DatabaseColumnInitializer implements ApplicationRunner {
 				Arrays.asList("commantaire"));
 		ensureLongTextColumn(Arrays.asList("certificatsaptitude", "CertificatsAptitude", "certificats_aptitude"),
 				Arrays.asList("commantaire"));
+		backfillDoctorSpecialty();
+	}
+
+	/**
+	 * Doctors created before specialties existed get "Médecin généraliste" (what the site already
+	 * showed for them); they can change it from their profile.
+	 */
+	private void backfillDoctorSpecialty() {
+		try {
+			int updated = jdbcTemplate.update(
+					"UPDATE users SET specialite = 'GENERALISTE' WHERE role = 'Medecin' AND specialite IS NULL");
+			if (updated > 0) {
+				logger.info("Set the default specialty on {} doctor account(s)", updated);
+			}
+		} catch (Exception ex) {
+			logger.warn("Could not set the default doctor specialty: {}", ex.getMessage());
+		}
 	}
 
 	private void ensureLongTextColumn(List<String> tableCandidates, List<String> columns) {

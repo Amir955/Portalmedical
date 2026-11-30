@@ -1,7 +1,7 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { UserEntity } from '../../../../../models/userEntity';
-import { doctorLocation, doctorSpecialty, scrollToSection } from '../../landing.data';
+import { doctorLocation, scrollToSection, specialtyFilterOptions } from '../../landing.data';
 
 /** Hero for patients, with the doctor search (opens the booking page with these filters). */
 @Component({
@@ -16,14 +16,14 @@ export class LandingHeroComponent implements OnChanges {
   query = '';
   specialite = '';
   ville = '';
-  specialites: string[] = [];
+  specialites: { value: string; label: string }[] = [];
   villes: string[] = [];
 
   constructor(private router: Router) {
   }
 
   ngOnChanges(): void {
-    this.specialites = this.unique((this.doctors || []).map(doctorSpecialty));
+    this.specialites = specialtyFilterOptions(this.doctors);
     this.villes = this.unique((this.doctors || []).map(doctorLocation));
   }
 

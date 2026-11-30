@@ -42,6 +42,7 @@ import com.example.PortalMedical.Services.PasswordServices;
 import com.example.PortalMedical.Services.PracticeScope;
 import com.example.PortalMedical.Services.UserService;
 import com.example.PortalMedical.enteties.Role;
+import com.example.PortalMedical.enteties.Specialite;
 import com.example.PortalMedical.enteties.UserEntity;
 import com.example.PortalMedical.security.jwt.JwtUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -320,6 +321,9 @@ public class UserControllers {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Only doctors can sign up; secretaries are added by their doctor");
         }
+        if (user.getSpecialite() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose your specialty");
+        }
         user.setMedecinId(null);
     }
 
@@ -349,6 +353,9 @@ public class UserControllers {
         view.put("ville", user.getVille());
         view.put("gouvernerat", user.getGouvernerat());
         view.put("pays", user.getPays());
+        Specialite specialite = user.getSpecialite();
+        view.put("specialite", specialite);
+        view.put("specialiteLabel", specialite == null ? null : specialite.getLabel());
         return view;
     }
 }

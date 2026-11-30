@@ -1,0 +1,42 @@
+package com.example.PortalMedical.enteties;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import org.junit.jupiter.api.Test;
+
+import com.example.PortalMedical.DTO.UserDTO;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+class SpecialiteTest {
+
+	@Test
+	void slugsAreUniqueAndUrlSafe() {
+		Set<String> slugs = new HashSet<>();
+		for (Specialite s : Specialite.values()) {
+			assertTrue(s.getSlug().matches("[a-z]+(-[a-z]+)*"), s.getSlug());
+			assertTrue(slugs.add(s.getSlug()), "duplicate " + s.getSlug());
+		}
+	}
+
+	@Test
+	void readsSlugOrConstantName() {
+		assertEquals(Specialite.CARDIOLOGUE, Specialite.fromSlug("cardiologue"));
+		assertEquals(Specialite.ORL, Specialite.fromSlug("ORL"));
+		assertNull(Specialite.fromSlug(" "));
+		assertThrows(IllegalArgumentException.class, () -> Specialite.fromSlug("astrologue"));
+	}
+
+	@Test
+	void jsonUsesTheSlug() throws Exception {
+		ObjectMapper mapper = new ObjectMapper();
+		UserDTO user = mapper.readValue("{\"nom\":\"X\",\"specialite\":\"gynecologue-obstetricien\"}", UserDTO.class);
+		assertEquals(Specialite.GYNECOLOGUE_OBSTETRICIEN, user.getSpecialite());
+		assertTrue(mapper.writeValueAsString(user).contains("\"specialite\":\"gynecologue-obstetricien\""));
+	}
+}

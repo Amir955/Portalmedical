@@ -157,6 +157,10 @@ public class MedicalPdfService {
 			writeText(state.content, "À L'ATTENTION DE", BOLD, 7f, 1.2f, MARGIN, state.y, MUTED);
 			state.y -= 16f;
 			drawProse(state, recipient, BOLD, 11.5f, NAVY);
+			if (!isBlank(request.getRecipientSpecialty())) {
+				state.y += 8f; // keep the specialty right under the name
+				drawProse(state, request.getRecipientSpecialty().trim(), REGULAR, 10f, MUTED);
+			}
 
 			drawPatientPanel(state);
 
@@ -270,7 +274,8 @@ public class MedicalPdfService {
 		drawBrandMark(c, MARGIN, top - 40f, 40f);
 		float textX = MARGIN + 54f;
 		writeText(c, "Dr. " + doctorName(doctor), BOLD, 17f, textX, top - 14f, NAVY);
-		writeText(c, "Médecin", REGULAR, 9.5f, textX, top - 29f, MUTED);
+		String specialty = doctor.getSpecialite() == null ? "Médecin" : doctor.getSpecialite().getLabel();
+		writeText(c, specialty, REGULAR, 9.5f, textX, top - 29f, MUTED);
 		String contact = joinNonEmpty("   ·   ", doctor.getNumtelephone(), doctor.getEmail());
 		if (!contact.isEmpty()) {
 			writeText(c, contact, REGULAR, 8.5f, textX, top - 42f, MUTED);

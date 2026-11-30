@@ -65,7 +65,7 @@
           <span>Spécialité</span>
           <select [(ngModel)]="selectedSpecialty" (ngModelChange)="applyFilters()">
             <option value="all">Toutes les spécialités</option>
-            <option *ngFor="let specialty of specialtyOptions" [value]="specialty">{{ specialty }}</option>
+            <option *ngFor="let specialty of specialtyOptions" [value]="specialty.value">{{ specialty.label }}</option>
           </select>
         </label>
 

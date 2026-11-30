@@ -29,6 +29,16 @@
     </div>
 
     <mat-form-field appearance="outline" class="auth-field">
+      <mat-label>Spécialité</mat-label>
+      <mat-icon matPrefix>medical_services</mat-icon>
+      <mat-select formControlName="specialite" required>
+        <mat-option *ngFor="let s of specialites" [value]="s.slug">{{ s.label }}</mat-option>
+      </mat-select>
+      <mat-hint>Affichée aux patients et sur vos documents.</mat-hint>
+      <mat-error>Choisissez votre spécialité</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="auth-field">
       <mat-label>Date de naissance</mat-label>
       <mat-icon matPrefix>cake</mat-icon>
       <input matInput type="date" formControlName="age" autocomplete="bday" [max]="today" required>

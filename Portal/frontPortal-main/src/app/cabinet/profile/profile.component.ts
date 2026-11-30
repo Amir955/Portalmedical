@@ -5,6 +5,8 @@ import { TokenService } from '../../core/auth/token.service';
 import { AccountService } from '../../core/services/account.service';
 import { UserEntity } from 'src/models/userEntity';
 import { GOUVERNORATS } from 'src/models/gouvernorats';
+import { Specialite } from 'src/models/specialite';
+import { SpecialiteService } from '../../core/services/specialite.service';
 
 type ProfileSection = 'infos' | 'password' | 'horaires' | 'secretariat';
 
@@ -35,6 +37,7 @@ export class ProfileComponent implements OnInit {
   passwordError = '';
 
   readonly gouvernerats = GOUVERNORATS;
+  specialites: Specialite[] = [];
 
   readonly genres: string[] = ['Homme', 'Femme'];
 
@@ -43,7 +46,8 @@ export class ProfileComponent implements OnInit {
     private accountService: AccountService,
     private toastr: ToastrService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private specialiteService: SpecialiteService
   ) {}
 
   sections: { value: ProfileSection; label: string; hint: string; icon: string }[] = [];
@@ -67,6 +71,9 @@ export class ProfileComponent implements OnInit {
   ngOnInit(): void {
     this.isDoctor = this.tokenService.getUserRole() === 'Medecin';
     this.buildSections();
+    if (this.isDoctor) {
+      this.specialiteService.getAll().subscribe((list) => this.specialites = list);
+    }
     // Follow ?section= (also when the sidebar links change it while on this page).
     this.route.queryParamMap.subscribe((params) => {
       const requested = params.get('section') as ProfileSection;

@@ -46,6 +46,8 @@ public class Security extends WebSecurityConfigurerAdapter  {
                 .antMatchers(HttpMethod.POST, "/rendezvous/demandeRDV").permitAll()
                 // Public doctor list for the appointment-request page (the controller trims the fields)
                 .antMatchers(HttpMethod.GET, "/user/getbyRole/Medecin").permitAll()
+                // Reference list of doctors' specialties (sign-up form, search filters)
+                .antMatchers(HttpMethod.GET, "/specialites").permitAll()
                 // Taken times only (no patient data) for the public appointment-request page
                 .antMatchers(HttpMethod.GET, "/rendezvous/creneauxPris/**").permitAll()
                 // Public: a doctor's bookable times (planning), and the patient's cancel link

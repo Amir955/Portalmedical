@@ -86,6 +86,14 @@
                 <input matInput name="cin" [(ngModel)]="editableUser.cin" maxlength="8" autocomplete="off">
               </mat-form-field>
 
+              <mat-form-field appearance="outline" class="profile-field profile-field--full" *ngIf="isDoctor">
+                <mat-label>Spécialité</mat-label>
+                <mat-select name="specialite" [(ngModel)]="editableUser.specialite">
+                  <mat-option *ngFor="let s of specialites" [value]="s.slug">{{ s.label }}</mat-option>
+                </mat-select>
+                <mat-hint>Affichée aux patients qui prennent rendez-vous et en en-tête de vos documents.</mat-hint>
+              </mat-form-field>
+
               <div class="profile-radio profile-field--full">
                 <span class="profile-radio__label">Genre</span>
                 <mat-radio-group name="sexe" [(ngModel)]="editableUser.sexe" class="portal-modal__choices">

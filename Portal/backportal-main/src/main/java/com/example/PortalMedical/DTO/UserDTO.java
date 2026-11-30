@@ -7,6 +7,7 @@ import javax.persistence.Column;
 
 import com.example.PortalMedical.enteties.Gouvernerats;
 import com.example.PortalMedical.enteties.Role;
+import com.example.PortalMedical.enteties.Specialite;
 import com.example.PortalMedical.enteties.Genre;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -36,6 +37,17 @@ public class UserDTO {
 
     /** For a secretary: id of the doctor who created her account (null for other roles). */
     private Long medecinId;
+
+    /** For a doctor: the specialty, sent as its slug (e.g. "cardiologue"). */
+    private Specialite specialite;
+
+    public Specialite getSpecialite() {
+        return specialite;
+    }
+
+    public void setSpecialite(Specialite specialite) {
+        this.specialite = specialite;
+    }
 
     public Long getMedecinId() {
         return medecinId;

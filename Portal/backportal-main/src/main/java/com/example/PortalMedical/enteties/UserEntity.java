@@ -53,6 +53,18 @@ public class UserEntity implements Serializable {
     /** For a secretary: id of the doctor who created her account (null for other roles). */
     private Long medecinId;
 
+    /** For a doctor: the specialty shown to patients and on documents (null for other roles). */
+    @Enumerated(EnumType.STRING)
+    private Specialite specialite;
+
+    public Specialite getSpecialite() {
+        return specialite;
+    }
+
+    public void setSpecialite(Specialite specialite) {
+        this.specialite = specialite;
+    }
+
     public Long getMedecinId() {
         return medecinId;
     }

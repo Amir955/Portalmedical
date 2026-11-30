@@ -19,5 +19,8 @@ export class UserEntity{
    pays:string;
    sexe:Sexe;
    numtelephone:string ;
+   /** Doctors: specialty slug (e.g. "cardiologue"). */
    specialite?: string;
+   /** Doctors, public list only: the specialty's label. */
+   specialiteLabel?: string;
   }
