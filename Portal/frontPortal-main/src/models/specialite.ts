@@ -4,6 +4,8 @@ export interface Specialite {
   label: string;
   /** Plain-language area for patients (e.g. "Cœur"), or null. */
   hint: string | null;
+  /** Extra words the search also matches (synonyms, procedures); never displayed. */
+  keywords?: string | null;
 }
 
 /** Lower case, no accents, "œ" as "oe": "Cœur" and "coeur" match. */
@@ -12,7 +14,7 @@ export function normalizeSearch(value: string | null | undefined): string {
 }
 
 /**
- * Specialties whose label or patient hint contains the query (accents ignored).
+ * Specialties whose label, patient hint or keywords contain the query (accents ignored).
  * `keepSlug` (the current value) always stays in the list so a select keeps showing it.
  */
 export function searchSpecialites(list: Specialite[], query: string, keepSlug?: string | null): Specialite[] {
@@ -22,7 +24,8 @@ export function searchSpecialites(list: Specialite[], query: string, keepSlug?: 
   }
   return list.filter((s) => s.slug === keepSlug
     || normalizeSearch(s.label).indexOf(q) !== -1
-    || normalizeSearch(s.hint).indexOf(q) !== -1);
+    || normalizeSearch(s.hint).indexOf(q) !== -1
+    || normalizeSearch(s.keywords).indexOf(q) !== -1);
 }
 
 /** Label of a slug, for a select's trigger text. */

@@ -24,6 +24,7 @@ public class SpecialiteController {
 			item.put("slug", specialite.getSlug());
 			item.put("label", specialite.getLabel());
 			item.put("hint", specialite.getHint());
+			item.put("keywords", specialite.getKeywords());
 			list.add(item);
 		}
 		return list;
