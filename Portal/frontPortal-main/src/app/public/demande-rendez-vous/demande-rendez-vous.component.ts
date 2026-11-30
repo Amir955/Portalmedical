@@ -532,6 +532,13 @@ export class DemandeRendezVousComponent implements OnInit {
     return doctorSpecialty(doctor);
   }
 
+  /** Practice address for patients: street, then postcode and town (falls back to the town alone). */
+  getDoctorAddress(doctor: UserEntity): string {
+    const town = [doctor.codepostal, doctor.ville || doctor.gouvernerat].filter((part) => !!part).join(' ');
+    const address = [doctor.adresseCabinet, town].filter((part) => !!part).join(', ');
+    return address || this.getDoctorLocation(doctor);
+  }
+
   getDoctorLocation(doctor: UserEntity): string {
     return doctor.ville || (doctor.gouvernerat as any) || 'Localisation non renseignée';
   }

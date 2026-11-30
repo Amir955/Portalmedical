@@ -356,6 +356,11 @@ public class UserControllers {
         Specialite specialite = user.getSpecialite();
         view.put("specialite", specialite);
         view.put("specialiteLabel", specialite == null ? null : specialite.getLabel());
+        // Practice details patients need to choose and reach the doctor (the CNAM code itself stays private).
+        view.put("adresseCabinet", user.getAdresseCabinet());
+        view.put("codepostal", user.getCodepostal() > 0 ? user.getCodepostal() : null);
+        view.put("numtelephone", user.getNumtelephone());
+        view.put("conventionne", user.getCodeCnam() != null && !user.getCodeCnam().trim().isEmpty());
         return view;
     }
 }

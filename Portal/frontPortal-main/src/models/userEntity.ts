@@ -29,4 +29,6 @@ export class UserEntity{
    numeroOrdre?: string;
    /** One title or diploma per line. */
    titres?: string;
+   /** Public doctor list only: true when the doctor has a CNAM agreement code. */
+   conventionne?: boolean;
   }

@@ -105,12 +105,11 @@
             <span class="doctor-status">{{ getDoctorAvailabilityLabel(medecin) }}</span>
           </div>
 
-          <p class="doctor-summary">{{ getDoctorLocation(medecin) }}</p>
+          <p class="doctor-summary">{{ getDoctorAddress(medecin) }}</p>
 
-          <div class="doctor-meta">
-            <span>{{ medecin.email }}</span>
-            <span>{{ medecin.numtelephone || 'Telephone non renseigne' }}</span>
-            <span>CIN {{ medecin.cin || 'non renseigne' }}</span>
+          <div class="doctor-meta" *ngIf="medecin.numtelephone || medecin.conventionne">
+            <span *ngIf="medecin.numtelephone">Tél. {{ medecin.numtelephone }}</span>
+            <span *ngIf="medecin.conventionne">Conventionné CNAM</span>
           </div>
 
           <div class="slot-preview">
@@ -133,6 +132,7 @@
           <div>
             <p class="scheduler-kicker">{{ getDoctorSpecialty(selectedDoctor) }}</p>
             <h2>Dr. {{ getDoctorDisplayName(selectedDoctor) }}</h2>
+            <p class="scheduler-address">{{ getDoctorAddress(selectedDoctor) }}</p>
           </div>
         </div>
 
