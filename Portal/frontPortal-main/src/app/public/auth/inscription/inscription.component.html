@@ -43,7 +43,7 @@
         <mat-option *ngFor="let s of filteredSpecialites(inscriptionForm.get('specialite').value)" [value]="s.slug">
           {{ s.label }}<span class="select-search__hint" *ngIf="s.hint"> · {{ s.hint }}</span>
         </mat-option>
-        <div class="select-search__empty" *ngIf="!filteredSpecialites(inscriptionForm.get('specialite').value).length">Aucune spécialité trouvée</div>
+        <div class="select-search__empty" *ngIf="noSpecialtyMatch">Aucune spécialité trouvée</div>
       </mat-select>
       <mat-hint>Affichée aux patients et sur vos documents.</mat-hint>
       <mat-error>Choisissez votre spécialité</mat-error>

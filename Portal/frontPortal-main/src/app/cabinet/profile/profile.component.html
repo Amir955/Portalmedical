@@ -100,7 +100,7 @@
                   <mat-option *ngFor="let s of filteredSpecialites(editableUser.specialite)" [value]="s.slug">
                     {{ s.label }}<span class="select-search__hint" *ngIf="s.hint"> · {{ s.hint }}</span>
                   </mat-option>
-                  <div class="select-search__empty" *ngIf="!filteredSpecialites(editableUser.specialite).length">Aucune spécialité trouvée</div>
+                  <div class="select-search__empty" *ngIf="noSpecialtyMatch">Aucune spécialité trouvée</div>
                 </mat-select>
                 <mat-hint>Affichée aux patients qui prennent rendez-vous et en en-tête de vos documents.</mat-hint>
               </mat-form-field>

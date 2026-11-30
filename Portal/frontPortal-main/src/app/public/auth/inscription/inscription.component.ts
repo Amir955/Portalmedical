@@ -52,6 +52,11 @@ export class InscriptionComponent {
     return searchSpecialites(this.specialites, this.specialtyQuery, current);
   }
 
+  /** True when the search matches nothing (the kept selection does not count). */
+  get noSpecialtyMatch(): boolean {
+    return !!this.specialtyQuery.trim() && !searchSpecialites(this.specialites, this.specialtyQuery).length;
+  }
+
   specialtyLabel(slug: string | null | undefined): string {
     return specialiteLabel(this.specialites, slug);
   }
