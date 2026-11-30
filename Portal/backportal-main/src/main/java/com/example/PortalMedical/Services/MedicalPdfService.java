@@ -384,13 +384,16 @@ public class MedicalPdfService {
 
 	// ------------------------------------------------------------------ shared blocks
 
+	/**
+	 * Patient panel: the full name on its own line (wrapped, never cut), then birth date, CIN, phone and
+	 * CNAM matricule side by side.
+	 */
 	private void drawPatientPanel(PdfState state) throws IOException {
 		PatientEntity patient = state.patient;
 		if (patient == null) {
 			return;
 		}
 		List<String[]> fields = new ArrayList<>();
-		fields.add(new String[] { "PATIENT", fullName(patient) });
 		String birth = formatDate(patient.getAge());
 		Integer years = ageInYears(patient.getAge(), state.issueDate);
 		if (years != null) {
@@ -405,22 +408,35 @@ public class MedicalPdfService {
 			fields.add(new String[] { "MATRICULE CNAM", patient.getMatriculeCnam().trim() });
 		}
 
-		float height = 50f;
+		float innerX = MARGIN + 18f;
+		float innerWidth = CONTENT_WIDTH - 36f;
+		List<String> nameLines = wrapText(fullName(patient), BOLD, 12f, innerWidth);
+		if (nameLines.size() > 2) {
+			nameLines = new ArrayList<>(nameLines.subList(0, 2));
+			nameLines.set(1, ellipsize(nameLines.get(1) + " ...", BOLD, 12f, innerWidth));
+		}
+		float nameBlock = nameLines.size() * 15f;
+		float height = 26f + nameBlock + 38f;
 		ensureSpace(state, height + 24f);
 		PDPageContentStream c = state.content;
 		float top = state.y;
 		fillRoundRect(c, MARGIN, top - height, CONTENT_WIDTH, height, 7f, TINT);
 		fillRect(c, MARGIN, top - height, 3f, height, TEAL);
 
-		float innerX = MARGIN + 18f;
-		float columnWidth = (CONTENT_WIDTH - 24f) / fields.size();
+		writeText(c, "PATIENT", BOLD, 7f, 1.2f, innerX, top - 17f, MUTED);
+		float y = top - 33f;
+		for (String line : nameLines) {
+			writeText(c, line, BOLD, 12f, innerX, y, NAVY);
+			y -= 15f;
+		}
+
+		float rowTop = top - 26f - nameBlock;
+		float columnWidth = innerWidth / fields.size();
 		for (int i = 0; i < fields.size(); i++) {
 			float x = innerX + i * columnWidth;
-			writeText(c, fields.get(i)[0], BOLD, 7f, 1.2f, x, top - 19f, MUTED);
-			float valueSize = i == 0 ? 11.5f : 10f;
-			PDFont valueFont = i == 0 ? BOLD : REGULAR;
-			String value = ellipsize(fields.get(i)[1], valueFont, valueSize, columnWidth - 12f);
-			writeText(c, value, valueFont, valueSize, x, top - 35f, i == 0 ? NAVY : TEXT);
+			writeText(c, fields.get(i)[0], BOLD, 7f, 1.2f, x, rowTop - 12f, MUTED);
+			String value = ellipsize(fields.get(i)[1], REGULAR, 10f, columnWidth - 10f);
+			writeText(c, value, REGULAR, 10f, x, rowTop - 27f, TEXT);
 		}
 		state.y = top - height - 28f;
 	}

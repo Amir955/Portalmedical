@@ -38,8 +38,10 @@ class MedicalPdfLetterheadTest {
 		doctor.setNumeroOrdre("98765");
 
 		PatientEntity patient = new PatientEntity();
-		patient.setPrenom("Sami");
-		patient.setNom("Ben Ali");
+		patient.setPrenom("Mohamed Amine");
+		patient.setNom("Ben Abdallah El Hammami");
+		patient.setCin("06979776");
+		patient.setNumtelephone("25252525");
 		patient.setAge(new Date(0));
 		patient.setMatriculeCnam("1234567890");
 		patient.setApci(true);
@@ -56,6 +58,9 @@ class MedicalPdfLetterheadTest {
 		byte[] pdf = new MedicalPdfService().buildOrdonnance(doctor, patient, request);
 		try (PDDocument document = PDDocument.load(pdf)) {
 			String text = new PDFTextStripper().getText(document);
+			assertTrue(text.contains("Mohamed Amine Ben Abdallah El Hammami")
+					|| text.contains("Ben Abdallah El Hammami Mohamed Amine"), text);
+			assertTrue(text.contains("(56 ans)"), text);
 			assertTrue(text.contains("Cardiologue"), text);
 			assertTrue(text.contains("Ancien interne des hôpitaux de Tunis"), text);
 			assertTrue(text.contains("Avenue Habib Bourguiba"), text);
