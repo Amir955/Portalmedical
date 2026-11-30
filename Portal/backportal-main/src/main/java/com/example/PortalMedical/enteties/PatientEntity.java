@@ -49,6 +49,50 @@ public class PatientEntity {
     /** Doctor whose practice this patient belongs to (null for older shared records). */
     private Long medecinId;
 
+    /** CNAM cover: scheme (filière), membership number, and APCI (chronic condition covered at 100 %). */
+    @Enumerated(EnumType.STRING)
+    private RegimeCnam regimeCnam;
+
+    @Column(length = 30)
+    private String matriculeCnam;
+
+    private Boolean apci;
+
+    @Column(length = 200)
+    private String apciAffection;
+
+    public RegimeCnam getRegimeCnam() {
+        return regimeCnam;
+    }
+
+    public void setRegimeCnam(RegimeCnam regimeCnam) {
+        this.regimeCnam = regimeCnam;
+    }
+
+    public String getMatriculeCnam() {
+        return matriculeCnam;
+    }
+
+    public void setMatriculeCnam(String matriculeCnam) {
+        this.matriculeCnam = matriculeCnam;
+    }
+
+    public boolean isApci() {
+        return Boolean.TRUE.equals(apci);
+    }
+
+    public void setApci(Boolean apci) {
+        this.apci = apci;
+    }
+
+    public String getApciAffection() {
+        return apciAffection;
+    }
+
+    public void setApciAffection(String apciAffection) {
+        this.apciAffection = apciAffection;
+    }
+
     public Long getMedecinId() {
         return medecinId;
     }

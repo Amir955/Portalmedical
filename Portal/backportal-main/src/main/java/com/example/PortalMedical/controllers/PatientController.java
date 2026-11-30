@@ -18,7 +18,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.PortalMedical.Repositories.PatientRepository;
 import com.example.PortalMedical.Services.PracticeScope;
+import com.example.PortalMedical.DTO.PatientCnamRequest;
 import com.example.PortalMedical.enteties.PatientEntity;
+import com.example.PortalMedical.enteties.RegimeCnam;
 
 /** Patients of the signed-in user's practice (plus older records not tied to a doctor). */
 @CrossOrigin(origins = "http://localhost:4200")
@@ -54,7 +56,39 @@ public class PatientController {
 		// The practice a patient belongs to never changes through an edit.
 		patient.setMedecinId(existing.getMedecinId());
 		patient.setCreationDate(existing.getCreationDate());
+		// CNAM cover is saved on its own (PUT /patient/{id}/cnam); forms that do not show it keep it.
+		patient.setRegimeCnam(existing.getRegimeCnam());
+		patient.setMatriculeCnam(existing.getMatriculeCnam());
+		patient.setApci(existing.isApci());
+		patient.setApciAffection(existing.getApciAffection());
 		return patientRepository.save(patient);
+	}
+
+	/** The patient's CNAM cover: scheme, membership number and APCI condition. */
+	@PutMapping("/{id}/cnam")
+	public PatientEntity updateCnam(@PathVariable(name = "id") Long id, @RequestBody PatientCnamRequest request) {
+		PatientEntity patient = require(id);
+		String matricule = clean(request.getMatriculeCnam(), 30, "Matricule CNAM");
+		String affection = request.isApci() ? clean(request.getApciAffection(), 200, "Affection APCI") : null;
+		if (request.isApci() && affection == null) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Indicate the APCI condition");
+		}
+		patient.setRegimeCnam(request.getRegimeCnam());
+		patient.setMatriculeCnam(request.getRegimeCnam() == RegimeCnam.NON_ASSURE ? null : matricule);
+		patient.setApci(request.isApci() && request.getRegimeCnam() != RegimeCnam.NON_ASSURE);
+		patient.setApciAffection(patient.isApci() ? affection : null);
+		return patientRepository.save(patient);
+	}
+
+	private static String clean(String value, int maxLength, String label) {
+		if (value == null || value.trim().isEmpty()) {
+			return null;
+		}
+		String trimmed = value.trim();
+		if (trimmed.length() > maxLength) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + ": " + maxLength + " characters maximum");
+		}
+		return trimmed;
 	}
 
 	@GetMapping("/getall")

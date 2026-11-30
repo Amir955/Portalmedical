@@ -100,6 +100,9 @@ export class ConsultationComponent implements OnInit, OnDestroy {
 
   generatingPdf = false;
 
+  /** This prescription is for the patient's APCI condition (prints the APCI band). */
+  ordonnanceApci = false;
+
   /** Suggestions for the colleague's specialty (free text is still allowed). */
   specialtyLabels: string[] = [];
 
@@ -157,8 +160,9 @@ export class ConsultationComponent implements OnInit, OnDestroy {
         this.selectedPatient = patient;
         if (patient) {
           this.ficheForm.patchValue({
-            matriculecnam: patient.cin || ''
+            matriculecnam: patient.matriculeCnam || ''
           });
+          this.ordonnanceApci = false;
           this.loadHistory(patient.id);
           this.syncTemplatesWithPatient(patient);
         } else {
@@ -331,7 +335,8 @@ export class ConsultationComponent implements OnInit, OnDestroy {
       allergies: this.ordonnanceContext.allergies,
       consigne: this.ordonnanceContext.consigne,
       suivi: this.ordonnanceContext.suivi,
-      lines: this.ordonnanceLines
+      lines: this.ordonnanceLines,
+      apci: this.ordonnanceApci && !!this.selectedPatient.apci
     };
 
     this.generatingPdf = true;

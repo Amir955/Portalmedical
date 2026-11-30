@@ -44,6 +44,33 @@ export class PatientFileComponent implements OnInit, OnDestroy {
   patient: Patient | null = null;
   notFound = false;
 
+  /** CNAM cover card (doctor and secretary). */
+  readonly regimes = [
+    { value: 'FILIERE_PUBLIQUE', label: 'Filière publique' },
+    { value: 'FILIERE_PRIVEE', label: 'Filière privée (médecin de famille)' },
+    { value: 'REMBOURSEMENT', label: 'Remboursement des frais' },
+    { value: 'NON_ASSURE', label: 'Non assuré CNAM' }
+  ];
+  /**
+   * Suggestions only (free text is accepted): APCI conditions as grouped in the press summary of the
+   * CNAM list (Tuniscope, June 2026). The official CNAM list remains the reference.
+   */
+  readonly apciSuggestions = [
+    'Diabète insulinodépendant', 'Diabète non insulinodépendant', 'Dysthyroïdie',
+    'Affections hypophysaires', 'Affections surrénaliennes', 'Hypertension artérielle sévère',
+    'Cardiopathies congénitales et valvulopathies', 'Insuffisance cardiaque et troubles du rythme',
+    'Insuffisance coronarienne', 'Phlébite', 'Tuberculose active', 'Insuffisance respiratoire chronique',
+    'Sclérose en plaques', 'Maladies auto-immunes', 'Épilepsie', 'Maladie de Parkinson',
+    'Psychoses et névroses', 'Insuffisance rénale chronique', 'Maladies inflammatoires chroniques de l’intestin',
+    'Hépatite chronique active', 'Cirrhose et insuffisance hépatique', 'Tumeurs malignes',
+    'Hémopathies malignes', 'Rhumatismes inflammatoires chroniques', 'Mucoviscidose', 'Glaucome'
+  ];
+  editingCnam = false;
+  savingCnam = false;
+  cnamError = '';
+  cnamDraft: { regimeCnam: string | null; matriculeCnam: string | null; apci: boolean; apciAffection: string | null } =
+    { regimeCnam: null, matriculeCnam: null, apci: false, apciAffection: null };
+
   dossier: DossierMedical = {};
   editingDossier = false;
   draft: DossierMedical = {};
@@ -171,6 +198,51 @@ export class PatientFileComponent implements OnInit, OnDestroy {
 
   newAppointment(): void {
     this.router.navigate(['/agenda'], { queryParams: { nouveau: 1, patient: this.patientId } });
+  }
+
+  // ------------------------------------------------------------------ CNAM cover
+
+  regimeLabel(value: string | null | undefined): string {
+    const found = this.regimes.find((r) => r.value === value);
+    return found ? found.label : '';
+  }
+
+  startEditCnam(): void {
+    if (!this.patient) {
+      return;
+    }
+    this.cnamDraft = {
+      regimeCnam: this.patient.regimeCnam || null,
+      matriculeCnam: this.patient.matriculeCnam || null,
+      apci: !!this.patient.apci,
+      apciAffection: this.patient.apciAffection || null
+    };
+    this.cnamError = '';
+    this.editingCnam = true;
+  }
+
+  saveCnam(): void {
+    if (this.savingCnam) {
+      return;
+    }
+    if (this.cnamDraft.apci && !(this.cnamDraft.apciAffection || '').trim()) {
+      this.cnamError = 'Indiquez l’affection prise en charge (APCI).';
+      return;
+    }
+    this.savingCnam = true;
+    this.cnamError = '';
+    this.patientService.updateCnam(this.patientId, this.cnamDraft).subscribe(
+      (saved) => {
+        this.savingCnam = false;
+        this.patient = saved;
+        this.editingCnam = false;
+        this.toastr.success('La couverture CNAM est à jour.', 'Patient enregistré');
+      },
+      () => {
+        this.savingCnam = false;
+        this.cnamError = 'La couverture CNAM n’a pas pu être enregistrée. Réessayez dans un instant.';
+      }
+    );
   }
 
   // ------------------------------------------------------------------ medical summary

@@ -41,6 +41,9 @@ class MedicalPdfLetterheadTest {
 		patient.setPrenom("Sami");
 		patient.setNom("Ben Ali");
 		patient.setAge(new Date(0));
+		patient.setMatriculeCnam("1234567890");
+		patient.setApci(true);
+		patient.setApciAffection("Diabète insulinodépendant");
 
 		OrdonnancePdfLine line = new OrdonnancePdfLine();
 		line.setMedicament("Paracétamol 1 g");
@@ -48,6 +51,7 @@ class MedicalPdfLetterheadTest {
 		line.setDuree("5 jours");
 		OrdonnancePdfRequest request = new OrdonnancePdfRequest();
 		request.setLines(Collections.singletonList(line));
+		request.setApci(true);
 
 		byte[] pdf = new MedicalPdfService().buildOrdonnance(doctor, patient, request);
 		try (PDDocument document = PDDocument.load(pdf)) {
@@ -58,6 +62,9 @@ class MedicalPdfLetterheadTest {
 			assertTrue(text.contains("5080 Teboulba"), text);
 			assertTrue(text.contains("Code 12/34567"), text);
 			assertTrue(text.contains("Ordre n° 98765"), text);
+			assertTrue(text.contains("1234567890"), text);
+			assertTrue(text.contains("ORDONNANCE APCI"), text);
+			assertTrue(text.contains("Diabète insulinodépendant"), text);
 
 			// mvn test -Dletterhead.png=<file> also saves page 1 as an image, to look at the layout.
 			String png = System.getProperty("letterhead.png");

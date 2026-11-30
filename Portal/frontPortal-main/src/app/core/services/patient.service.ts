@@ -24,6 +24,10 @@ export class PatientService {
   modifierPatient(patient:Patient):Observable<Patient>{
     return this.http.put<Patient>(this.url+'update',patient)
   }
+  /** Saves only the CNAM cover (scheme, matricule, APCI). */
+  updateCnam(id: number, cnam: { regimeCnam: string | null; matriculeCnam: string | null; apci: boolean; apciAffection: string | null }):Observable<Patient>{
+    return this.http.put<Patient>(this.url + id + '/cnam', cnam)
+  }
   supprimerPatient(id:number):Observable<Patient>{
     return this.http.delete<Patient>(this.url+'delete/'+ id)
   }

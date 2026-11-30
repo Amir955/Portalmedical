@@ -781,3 +781,25 @@
     grid-template-columns: 1fr;
   }
 }
+
+.apci-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--portal-border);
+  border-left: 3px solid var(--portal-accent-strong);
+  border-radius: 10px;
+  background: var(--portal-accent-soft);
+  color: var(--portal-text);
+  font-size: var(--portal-text-sm);
+  cursor: pointer;
+}
+.apci-toggle input {
+  margin-top: 3px;
+  accent-color: var(--portal-accent-strong);
+}
+.apci-toggle strong {
+  display: block;
+  color: var(--portal-primary);
+}

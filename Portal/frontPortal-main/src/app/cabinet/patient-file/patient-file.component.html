@@ -50,9 +50,77 @@
         </div>
       </header>
 
-      <div class="pf-grid" [class.pf-grid--single]="!isDoctor">
-        <!-- Medical summary and documents (doctors) -->
-        <div class="pf-col" *ngIf="isDoctor">
+      <div class="pf-grid">
+        <!-- CNAM cover, then medical summary and documents (doctors) -->
+        <div class="pf-col">
+          <!-- CNAM cover (doctor and secretary) -->
+          <section class="portal-card pf-card">
+            <header class="pf-card__head">
+              <h2>Couverture CNAM</h2>
+              <button type="button" class="pm-icon-btn" *ngIf="!editingCnam" (click)="startEditCnam()"
+                      matTooltip="Modifier" aria-label="Modifier la couverture CNAM">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </header>
+
+            <dl class="pf-facts" *ngIf="!editingCnam">
+              <div>
+                <dt>Filière</dt>
+                <dd>{{ regimeLabel(patient.regimeCnam) || 'Non renseignée' }}</dd>
+              </div>
+              <div *ngIf="patient.regimeCnam !== 'NON_ASSURE'">
+                <dt>Matricule CNAM</dt>
+                <dd>{{ patient.matriculeCnam || '—' }}</dd>
+              </div>
+              <div *ngIf="patient.regimeCnam !== 'NON_ASSURE'">
+                <dt>APCI</dt>
+                <dd>
+                  <span class="pf-apci" *ngIf="patient.apci; else noApci">{{ patient.apciAffection }}</span>
+                  <ng-template #noApci>Non</ng-template>
+                </dd>
+              </div>
+            </dl>
+
+            <form *ngIf="editingCnam" class="pf-form" (ngSubmit)="saveCnam()" novalidate>
+              <div class="form-alert" role="alert" *ngIf="cnamError">
+                <mat-icon aria-hidden="true">error_outline</mat-icon><span>{{ cnamError }}</span>
+              </div>
+              <label class="pf-field">
+                <span>Filière</span>
+                <select name="regimeCnam" [(ngModel)]="cnamDraft.regimeCnam">
+                  <option [ngValue]="null">Non renseignée</option>
+                  <option *ngFor="let r of regimes" [ngValue]="r.value">{{ r.label }}</option>
+                </select>
+              </label>
+              <ng-container *ngIf="cnamDraft.regimeCnam !== 'NON_ASSURE'">
+                <label class="pf-field">
+                  <span>Matricule CNAM</span>
+                  <input name="matriculeCnam" [(ngModel)]="cnamDraft.matriculeCnam" maxlength="30" autocomplete="off"
+                         placeholder="Numéro d’assuré social">
+                </label>
+                <label class="pf-check">
+                  <input type="checkbox" name="apci" [(ngModel)]="cnamDraft.apci">
+                  <span>Maladie chronique prise en charge à 100 % (APCI)</span>
+                </label>
+                <label class="pf-field" *ngIf="cnamDraft.apci">
+                  <span>Affection APCI</span>
+                  <input name="apciAffection" [(ngModel)]="cnamDraft.apciAffection" maxlength="200" autocomplete="off"
+                         list="apci-affections" placeholder="ex. Diabète insulinodépendant">
+                  <datalist id="apci-affections">
+                    <option *ngFor="let a of apciSuggestions" [value]="a"></option>
+                  </datalist>
+                </label>
+              </ng-container>
+              <div class="pm-dialog-actions">
+                <button type="button" class="pm-btn pm-btn--secondary" (click)="editingCnam = false">Annuler</button>
+                <button type="submit" class="pm-btn pm-btn--primary" [disabled]="savingCnam">
+                  {{ savingCnam ? 'Enregistrement…' : 'Enregistrer' }}
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <ng-container *ngIf="isDoctor">
           <section class="portal-card pf-card">
             <header class="pf-card__head">
               <h2>Informations médicales</h2>
@@ -167,6 +235,7 @@
             </ul>
             <ng-template #noDocs><p class="pf-muted pf-none">Aucun document pour le moment.</p></ng-template>
           </section>
+          </ng-container>
         </div>
 
         <!-- Timeline -->

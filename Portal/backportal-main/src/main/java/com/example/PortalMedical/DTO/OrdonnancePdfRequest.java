@@ -56,6 +56,17 @@ public class OrdonnancePdfRequest {
 		return lines;
 	}
 
+	/** Prescription for the patient's APCI condition (chronic condition covered at 100 % by the CNAM). */
+	private boolean apci;
+
+	public boolean isApci() {
+		return apci;
+	}
+
+	public void setApci(boolean apci) {
+		this.apci = apci;
+	}
+
 	public void setLines(List<OrdonnancePdfLine> lines) {
 		this.lines = lines;
 	}

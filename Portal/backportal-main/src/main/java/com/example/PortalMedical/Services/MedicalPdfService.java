@@ -91,6 +91,9 @@ public class MedicalPdfService {
 			throws IOException {
 		return render(DocKind.ORDONNANCE, doctor, patient, state -> {
 			drawPatientPanel(state);
+			if (request.isApci()) {
+				drawApciBanner(state);
+			}
 			drawRows(state, "Contexte clinique", new String[][] {
 					{ "Diagnostic", request.getDiagnostic() },
 					{ "Antécédents", request.getAntecedents() },
@@ -398,6 +401,9 @@ public class MedicalPdfService {
 		if (!isBlank(patient.getNumtelephone())) {
 			fields.add(new String[] { "TÉLÉPHONE", patient.getNumtelephone().trim() });
 		}
+		if (!isBlank(patient.getMatriculeCnam())) {
+			fields.add(new String[] { "MATRICULE CNAM", patient.getMatriculeCnam().trim() });
+		}
 
 		float height = 50f;
 		ensureSpace(state, height + 24f);
@@ -417,6 +423,25 @@ public class MedicalPdfService {
 			writeText(c, value, valueFont, valueSize, x, top - 35f, i == 0 ? NAVY : TEXT);
 		}
 		state.y = top - height - 28f;
+	}
+
+	/** "Ordonnance APCI" band: the chronic condition this prescription is for, covered at 100 % by the CNAM. */
+	private void drawApciBanner(PdfState state) throws IOException {
+		PatientEntity patient = state.patient;
+		String condition = patient == null || isBlank(patient.getApciAffection()) ? "" : patient.getApciAffection().trim();
+		float height = 34f;
+		ensureSpace(state, height + 18f);
+		PDPageContentStream c = state.content;
+		float top = state.y + 12f;
+		fillRoundRect(c, MARGIN, top - height, CONTENT_WIDTH, height, 7f, TEAL_TINT);
+		fillRect(c, MARGIN, top - height, 3f, height, TEAL_DARK);
+		float x = MARGIN + 18f;
+		writeText(c, "ORDONNANCE APCI", BOLD, 9f, 1.2f, x, top - 21f, TEAL_DARK);
+		float labelWidth = textWidth("ORDONNANCE APCI", BOLD, 9f, 1.2f) + 14f;
+		String detail = joinNonEmpty("  ·  ", condition, "Prise en charge intégrale CNAM");
+		writeText(c, ellipsize(detail, REGULAR, 9.5f, CONTENT_WIDTH - 36f - labelWidth), REGULAR, 9.5f,
+				x + labelWidth, top - 21f, TEXT);
+		state.y = top - height - 26f;
 	}
 
 	/** Label/value grid; empty rows are skipped and the alert row (allergies) is highlighted. */
