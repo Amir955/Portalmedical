@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { AccountService } from '../../../core/services/account.service';
 import { SpecialiteService } from '../../../core/services/specialite.service';
-import { Specialite, searchSpecialites, specialiteLabel } from 'src/models/specialite';
+import { Specialite, resolveSpecialite, searchSpecialites, specialiteLabel } from 'src/models/specialite';
 
 /** Staff sign-up page (médecin or secrétaire). */
 @Component({
@@ -35,7 +35,8 @@ export class InscriptionComponent {
       nom: ['', Validators.required],
       prenom: ['', Validators.required],
       age: ['', Validators.required],
-      specialite: ['', Validators.required],
+      // The slug of a specialty picked from the list (typed text alone is not accepted).
+      specialite: ['', [Validators.required, (c: AbstractControl) => !c.value || this.isKnownSpecialty(c.value) ? null : { unknown: true }]],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(this.minLength)]],
       // Public sign-up is for doctors; secretaries are created by their doctor.
@@ -44,37 +45,33 @@ export class InscriptionComponent {
     this.inscriptionForm.valueChanges.subscribe(() => this.formError = '');
   }
 
-  /** Search box inside the specialty select. */
-  specialtyQuery = '';
-
-  /** Specialties matching the search; the selected one always stays listed. */
-  filteredSpecialites(current: string | null | undefined): Specialite[] {
-    return searchSpecialites(this.specialites, this.specialtyQuery, current);
+  /** Specialty autocomplete: suggestions for what is typed (all of them once one is chosen). */
+  specialtySuggestions(value: string | null | undefined): Specialite[] {
+    return resolveSpecialite(this.specialites, value) === value && !!value
+      ? this.specialites
+      : searchSpecialites(this.specialites, value || '');
   }
 
-  /** True when the search matches nothing (the kept selection does not count). */
-  get noSpecialtyMatch(): boolean {
-    return !!this.specialtyQuery.trim() && !searchSpecialites(this.specialites, this.specialtyQuery).length;
-  }
+  /** The field shows the label of the chosen slug, or the text being typed. */
+  readonly specialtyDisplay = (value: string | null): string => specialiteLabel(this.specialites, value) || value || '';
 
-  specialtyLabel(slug: string | null | undefined): string {
-    return specialiteLabel(this.specialites, slug);
-  }
-
-  /** Focus the search box when the list opens; clear it when it closes. */
-  onSpecialtyPanel(open: boolean, search: HTMLInputElement): void {
-    if (open) {
-      setTimeout(() => search.focus());
-    } else {
-      this.specialtyQuery = '';
+  /** On leaving the field, a typed label ("cardiologue") becomes the specialty. */
+  resolveSpecialtyText(): void {
+    const control = this.inscriptionForm.get('specialite');
+    const slug = resolveSpecialite(this.specialites, control.value);
+    if (slug) {
+      control.setValue(slug);
     }
   }
 
-  /** Typing goes to the search box; arrows, Enter, Escape and Tab still drive the list. */
-  onSpecialtySearchKeydown(event: KeyboardEvent): void {
-    if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Tab'].indexOf(event.key) === -1) {
-      event.stopPropagation();
-    }
+  get specialtyError(): string {
+    return this.inscriptionForm.get('specialite').hasError('unknown')
+      ? 'Choisissez une spécialité dans la liste'
+      : 'Choisissez votre spécialité';
+  }
+
+  private isKnownSpecialty(value: string): boolean {
+    return this.specialites.some((s) => s.slug === value);
   }
 
   get passwordValue(): string {

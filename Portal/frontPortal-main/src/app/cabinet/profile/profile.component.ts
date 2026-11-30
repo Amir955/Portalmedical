@@ -5,7 +5,7 @@ import { TokenService } from '../../core/auth/token.service';
 import { AccountService } from '../../core/services/account.service';
 import { UserEntity } from 'src/models/userEntity';
 import { GOUVERNORATS } from 'src/models/gouvernorats';
-import { Specialite, searchSpecialites, specialiteLabel } from 'src/models/specialite';
+import { Specialite, resolveSpecialite, searchSpecialites, specialiteLabel } from 'src/models/specialite';
 import { SpecialiteService } from '../../core/services/specialite.service';
 
 type ProfileSection = 'infos' | 'password' | 'horaires' | 'secretariat';
@@ -63,36 +63,21 @@ export class ProfileComponent implements OnInit {
     }
   }
 
-  /** Search box inside the specialty select. */
-  specialtyQuery = '';
-
-  /** Specialties matching the search; the selected one always stays listed. */
-  filteredSpecialites(current: string | null | undefined): Specialite[] {
-    return searchSpecialites(this.specialites, this.specialtyQuery, current);
+  /** Specialty autocomplete: suggestions for what is typed (all of them once one is chosen). */
+  specialtySuggestions(value: string | null | undefined): Specialite[] {
+    return resolveSpecialite(this.specialites, value) === value && !!value
+      ? this.specialites
+      : searchSpecialites(this.specialites, value || '');
   }
 
-  /** True when the search matches nothing (the kept selection does not count). */
-  get noSpecialtyMatch(): boolean {
-    return !!this.specialtyQuery.trim() && !searchSpecialites(this.specialites, this.specialtyQuery).length;
-  }
+  /** The field shows the label of the chosen slug, or the text being typed. */
+  readonly specialtyDisplay = (value: string | null): string => specialiteLabel(this.specialites, value) || value || '';
 
-  specialtyLabel(slug: string | null | undefined): string {
-    return specialiteLabel(this.specialites, slug);
-  }
-
-  /** Focus the search box when the list opens; clear it when it closes. */
-  onSpecialtyPanel(open: boolean, search: HTMLInputElement): void {
-    if (open) {
-      setTimeout(() => search.focus());
-    } else {
-      this.specialtyQuery = '';
-    }
-  }
-
-  /** Typing goes to the search box; arrows, Enter, Escape and Tab still drive the list. */
-  onSpecialtySearchKeydown(event: KeyboardEvent): void {
-    if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Tab'].indexOf(event.key) === -1) {
-      event.stopPropagation();
+  /** On leaving the field, a typed label ("cardiologue") becomes the specialty. */
+  resolveSpecialtyText(): void {
+    const slug = resolveSpecialite(this.specialites, this.editableUser.specialite);
+    if (slug) {
+      this.editableUser.specialite = slug;
     }
   }
 
@@ -163,6 +148,13 @@ export class ProfileComponent implements OnInit {
     if (!(this.editableUser.nom || '').trim() || !(this.editableUser.prenom || '').trim()) {
       this.infosError = 'Le nom et le prénom sont obligatoires.';
       return;
+    }
+    if (this.isDoctor) {
+      this.resolveSpecialtyText();
+      if (!this.specialites.some((s) => s.slug === this.editableUser.specialite)) {
+        this.infosError = 'Choisissez votre spécialité dans la liste.';
+        return;
+      }
     }
 
     this.infosError = '';

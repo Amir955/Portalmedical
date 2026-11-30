@@ -37,6 +37,7 @@ import { DateAdapter, MAT_DATE_LOCALE, MatNativeDateModule } from '@angular/mate
 import {MatRadioModule} from '@angular/material/radio';
 import { RendezVousComponent } from './legacy/rendez-vous/rendez-vous.component';
 import {MatSelectModule} from '@angular/material/select';
+import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import {MatDividerModule} from '@angular/material/divider';
 import { CertificatmedicalComponent } from './legacy/certificatmedical/certificatmedical.component';
 import { LettreAUnCofrereComponent } from './legacy/lettre-a-un-cofrere/lettre-a-un-cofrere.component';
@@ -154,6 +155,7 @@ registerLocaleData(localeFr);
     MatNativeDateModule,
     MatRadioModule,
     MatSelectModule,
+    MatAutocompleteModule,
     MatDividerModule,
     FullCalendarModule,
     DialogModule,

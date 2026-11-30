@@ -7,7 +7,7 @@ export interface Specialite {
 }
 
 /** Lower case, no accents, "œ" as "oe": "Cœur" and "coeur" match. */
-function normalizeSearch(value: string | null | undefined): string {
+export function normalizeSearch(value: string | null | undefined): string {
   return (value || '').toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 }
 
@@ -29,4 +29,14 @@ export function searchSpecialites(list: Specialite[], query: string, keepSlug?: 
 export function specialiteLabel(list: Specialite[], slug: string | null | undefined): string {
   const found = list.find((s) => s.slug === slug);
   return found ? found.label : '';
+}
+
+/** Slug for a typed text that is exactly a slug or a label (accents and case ignored), else null. */
+export function resolveSpecialite(list: Specialite[], text: string | null | undefined): string | null {
+  const t = normalizeSearch(text);
+  if (!t) {
+    return null;
+  }
+  const found = list.find((s) => s.slug === t || normalizeSearch(s.label) === t);
+  return found ? found.slug : null;
 }

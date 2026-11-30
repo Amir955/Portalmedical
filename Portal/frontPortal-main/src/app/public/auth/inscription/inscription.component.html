@@ -31,22 +31,19 @@
     <mat-form-field appearance="outline" class="auth-field">
       <mat-label>Spécialité</mat-label>
       <mat-icon matPrefix>medical_services</mat-icon>
-      <mat-select formControlName="specialite" required panelClass="select-search-panel"
-                  (openedChange)="onSpecialtyPanel($event, specialtySearch)">
-        <mat-select-trigger>{{ specialtyLabel(inscriptionForm.get('specialite').value) }}</mat-select-trigger>
-        <div class="select-search">
-          <mat-icon aria-hidden="true">search</mat-icon>
-          <input #specialtySearch type="text" [(ngModel)]="specialtyQuery" [ngModelOptions]="{ standalone: true }"
-                 placeholder="Rechercher (ex. cœur, pédiatre)" aria-label="Rechercher une spécialité"
-                 autocomplete="off" (keydown)="onSpecialtySearchKeydown($event)">
-        </div>
-        <mat-option *ngFor="let s of filteredSpecialites(inscriptionForm.get('specialite').value)" [value]="s.slug">
-          {{ s.label }}<span class="select-search__hint" *ngIf="s.hint"> · {{ s.hint }}</span>
+      <input matInput formControlName="specialite" [matAutocomplete]="specialtyAuto" required
+             placeholder="Tapez pour chercher (ex. cœur, pédiatre)" autocomplete="off" (blur)="resolveSpecialtyText()">
+      <mat-icon matSuffix aria-hidden="true">arrow_drop_down</mat-icon>
+      <mat-autocomplete #specialtyAuto="matAutocomplete" [displayWith]="specialtyDisplay" autoActiveFirstOption>
+        <mat-option *ngFor="let s of specialtySuggestions(inscriptionForm.get('specialite').value)" [value]="s.slug">
+          {{ s.label }}<span class="option-hint" *ngIf="s.hint"> · {{ s.hint }}</span>
         </mat-option>
-        <div class="select-search__empty" *ngIf="noSpecialtyMatch">Aucune spécialité trouvée</div>
-      </mat-select>
+        <mat-option *ngIf="specialites.length && !specialtySuggestions(inscriptionForm.get('specialite').value).length" disabled>
+          Aucune spécialité trouvée
+        </mat-option>
+      </mat-autocomplete>
       <mat-hint>Affichée aux patients et sur vos documents.</mat-hint>
-      <mat-error>Choisissez votre spécialité</mat-error>
+      <mat-error>{{ specialtyError }}</mat-error>
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="auth-field">
