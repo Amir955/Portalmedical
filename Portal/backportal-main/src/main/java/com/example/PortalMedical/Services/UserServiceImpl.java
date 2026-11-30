@@ -63,6 +63,10 @@ public class UserServiceImpl implements UserService {
             user.setCreationDate(new java.util.Date());
             user.setRole(Role.Patient);
             user.setSpecialite(null);
+            user.setAdresseCabinet(null);
+            user.setCodeCnam(null);
+            user.setNumeroOrdre(null);
+            user.setTitres(null);
             userRepository.save(user);
         }
         return UserDTO;
@@ -84,11 +88,33 @@ public class UserServiceImpl implements UserService {
         // Only doctors have a specialty; an update that leaves it out keeps the current one.
         if (existing.getRole() != Role.Medecin) {
             user.setSpecialite(null);
-        } else if (user.getSpecialite() == null) {
-            user.setSpecialite(existing.getSpecialite());
+            user.setAdresseCabinet(null);
+            user.setCodeCnam(null);
+            user.setNumeroOrdre(null);
+            user.setTitres(null);
+        } else {
+            if (user.getSpecialite() == null) {
+                user.setSpecialite(existing.getSpecialite());
+            }
+            user.setAdresseCabinet(letterheadValue(user.getAdresseCabinet(), 200, "Adresse du cabinet"));
+            user.setCodeCnam(letterheadValue(user.getCodeCnam(), 40, "Code CNAM"));
+            user.setNumeroOrdre(letterheadValue(user.getNumeroOrdre(), 40, "Numéro d'inscription à l'Ordre"));
+            user.setTitres(letterheadValue(user.getTitres(), 400, "Titres et diplômes"));
         }
         userRepository.save(user);
         return modelMapper.map(user, UserDTO.class);
+    }
+
+    /** Trimmed letterhead value (null when empty); too long is a 400, not a database error. */
+    private static String letterheadValue(String value, int maxLength, String label) {
+        if (value == null || value.trim().isEmpty()) {
+            return null;
+        }
+        String trimmed = value.trim();
+        if (trimmed.length() > maxLength) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, label + ": " + maxLength + " characters maximum");
+        }
+        return trimmed;
     }
 
     @Override

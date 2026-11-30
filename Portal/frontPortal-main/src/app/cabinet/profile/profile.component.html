@@ -146,6 +146,39 @@
               </mat-form-field>
             </div>
 
+            <ng-container *ngIf="isDoctor">
+              <p class="account-form__group">En-tête des documents</p>
+              <p class="account-form__note">
+                Imprimé en haut de vos ordonnances, certificats, lettres et reçus, sous votre nom et votre spécialité.
+                La ville et le code postal sont ceux de vos coordonnées.
+              </p>
+              <div class="profile-grid">
+                <mat-form-field appearance="outline" class="profile-field profile-field--full">
+                  <mat-label>Adresse du cabinet</mat-label>
+                  <input matInput name="adresseCabinet" [(ngModel)]="editableUser.adresseCabinet" maxlength="200"
+                         placeholder="ex. Avenue Habib Bourguiba, Immeuble Essalem, 1er étage" autocomplete="street-address">
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="profile-field profile-field--full">
+                  <mat-label>Titres et diplômes</mat-label>
+                  <textarea matInput name="titres" [(ngModel)]="editableUser.titres" rows="3" maxlength="400"
+                            placeholder="Un par ligne, ex. Ancien interne des hôpitaux de Tunis"></textarea>
+                  <mat-hint>Un par ligne ; les 3 premières lignes sont imprimées.</mat-hint>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="profile-field">
+                  <mat-label>Code conventionnel CNAM</mat-label>
+                  <input matInput name="codeCnam" [(ngModel)]="editableUser.codeCnam" maxlength="40" autocomplete="off">
+                  <mat-hint>Laissez vide si vous n’êtes pas conventionné.</mat-hint>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="profile-field">
+                  <mat-label>N° d’inscription à l’Ordre</mat-label>
+                  <input matInput name="numeroOrdre" [(ngModel)]="editableUser.numeroOrdre" maxlength="40" autocomplete="off">
+                </mat-form-field>
+              </div>
+            </ng-container>
+
             <div class="account-form__actions">
               <button type="submit" class="account-primary" [disabled]="savingInfos">
                 {{ savingInfos ? 'Enregistrement…' : 'Enregistrer les modifications' }}

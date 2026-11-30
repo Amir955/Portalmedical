@@ -275,10 +275,40 @@ public class MedicalPdfService {
 		float textX = MARGIN + 54f;
 		writeText(c, "Dr. " + doctorName(doctor), BOLD, 17f, textX, top - 14f, NAVY);
 		String specialty = doctor.getSpecialite() == null ? "Médecin" : doctor.getSpecialite().getLabel();
-		writeText(c, specialty, REGULAR, 9.5f, textX, top - 29f, MUTED);
-		String contact = joinNonEmpty("   ·   ", doctor.getNumtelephone(), doctor.getEmail());
-		if (!contact.isEmpty()) {
-			writeText(c, contact, REGULAR, 8.5f, textX, top - 42f, MUTED);
+		writeText(c, specialty, BOLD, 9.5f, textX, top - 29f, TEAL_DARK);
+
+		// Titles, practice address, contact and registration codes, kept clear of the reference (right)
+		float infoWidth = PAGE_WIDTH - MARGIN - textX - 110f;
+		float lineY = top - 42f;
+		List<String> titleLines = new ArrayList<>();
+		for (String line : wrapText(isBlank(doctor.getTitres()) ? "" : doctor.getTitres().trim(), ITALIC, 8.5f, infoWidth)) {
+			if (!line.trim().isEmpty() && titleLines.size() < 3) {
+				titleLines.add(line);
+			}
+		}
+		for (String line : titleLines) {
+			writeText(c, line, ITALIC, 8.5f, textX, lineY, MUTED);
+			lineY -= 11f;
+		}
+		String cityLine = joinNonEmpty(" ", doctor.getCodepostal() > 0 ? String.valueOf(doctor.getCodepostal()) : null,
+				doctor.getVille());
+		if (isBlank(doctor.getVille()) && doctor.getGouvernerat() != null) {
+			cityLine = joinNonEmpty(" ", cityLine, doctor.getGouvernerat().name());
+		}
+		String[] infoLines = {
+				joinNonEmpty(", ", doctor.getAdresseCabinet(), cityLine),
+				joinNonEmpty("   ·   ", isBlank(doctor.getNumtelephone()) ? null : "Tél. " + doctor.getNumtelephone(),
+						doctor.getEmail()),
+				joinNonEmpty("   ·   ", isBlank(doctor.getCodeCnam()) ? null : "Conventionné CNAM - Code " + doctor.getCodeCnam(),
+						isBlank(doctor.getNumeroOrdre()) ? null : "Inscrit à l'Ordre n° " + doctor.getNumeroOrdre()) };
+		for (String info : infoLines) {
+			if (isBlank(info)) {
+				continue;
+			}
+			for (String line : wrapText(info, REGULAR, 8.5f, infoWidth)) {
+				writeText(c, line, REGULAR, 8.5f, textX, lineY, MUTED);
+				lineY -= 11f;
+			}
 		}
 
 		// Document title, date and reference (right); long titles shrink to keep clear of the letterhead
@@ -292,7 +322,7 @@ public class MedicalPdfService {
 		writeTextRight(c, "Le " + formatDate(state.issueDate), REGULAR, 9.5f, 0f, right, top - 29f, TEXT);
 		writeTextRight(c, "Réf. " + reference(state), REGULAR, 8f, 0f, right, top - 42f, FAINT);
 
-		float dividerY = top - 62f;
+		float dividerY = Math.min(top - 62f, lineY + 2f);
 		hairline(c, MARGIN, dividerY, PAGE_WIDTH - MARGIN, BORDER, 0.8f);
 		state.y = dividerY - 20f;
 	}

@@ -23,4 +23,10 @@ export class UserEntity{
    specialite?: string;
    /** Doctors, public list only: the specialty's label. */
    specialiteLabel?: string;
+   /** Doctors' letterhead on printed documents. */
+   adresseCabinet?: string;
+   codeCnam?: string;
+   numeroOrdre?: string;
+   /** One title or diploma per line. */
+   titres?: string;
   }

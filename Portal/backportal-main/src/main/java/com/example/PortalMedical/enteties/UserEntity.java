@@ -57,6 +57,54 @@ public class UserEntity implements Serializable {
     @Enumerated(EnumType.STRING)
     private Specialite specialite;
 
+    /** Doctor's letterhead: street address of the practice (city and postcode are ville / codepostal). */
+    @Column(length = 200)
+    private String adresseCabinet;
+
+    /** Doctor's letterhead: CNAM agreement code (code conventionnel), if conventionné. */
+    @Column(length = 40)
+    private String codeCnam;
+
+    /** Doctor's letterhead: registration number with the Ordre des Médecins (or Médecins Dentistes). */
+    @Column(length = 40)
+    private String numeroOrdre;
+
+    /** Doctor's letterhead: titles and diplomas, one per line (e.g. "Ancien interne des hôpitaux"). */
+    @Column(length = 400)
+    private String titres;
+
+    public String getAdresseCabinet() {
+        return adresseCabinet;
+    }
+
+    public void setAdresseCabinet(String adresseCabinet) {
+        this.adresseCabinet = adresseCabinet;
+    }
+
+    public String getCodeCnam() {
+        return codeCnam;
+    }
+
+    public void setCodeCnam(String codeCnam) {
+        this.codeCnam = codeCnam;
+    }
+
+    public String getNumeroOrdre() {
+        return numeroOrdre;
+    }
+
+    public void setNumeroOrdre(String numeroOrdre) {
+        this.numeroOrdre = numeroOrdre;
+    }
+
+    public String getTitres() {
+        return titres;
+    }
+
+    public void setTitres(String titres) {
+        this.titres = titres;
+    }
+
     public Specialite getSpecialite() {
         return specialite;
     }

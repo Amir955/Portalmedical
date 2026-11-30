@@ -41,6 +41,44 @@ public class UserDTO {
     /** For a doctor: the specialty, sent as its slug (e.g. "cardiologue"). */
     private Specialite specialite;
 
+    /** Doctors' letterhead (see UserEntity). */
+    private String adresseCabinet;
+    private String codeCnam;
+    private String numeroOrdre;
+    private String titres;
+
+    public String getAdresseCabinet() {
+        return adresseCabinet;
+    }
+
+    public void setAdresseCabinet(String adresseCabinet) {
+        this.adresseCabinet = adresseCabinet;
+    }
+
+    public String getCodeCnam() {
+        return codeCnam;
+    }
+
+    public void setCodeCnam(String codeCnam) {
+        this.codeCnam = codeCnam;
+    }
+
+    public String getNumeroOrdre() {
+        return numeroOrdre;
+    }
+
+    public void setNumeroOrdre(String numeroOrdre) {
+        this.numeroOrdre = numeroOrdre;
+    }
+
+    public String getTitres() {
+        return titres;
+    }
+
+    public void setTitres(String titres) {
+        this.titres = titres;
+    }
+
     public Specialite getSpecialite() {
         return specialite;
     }

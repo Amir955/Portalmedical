@@ -202,6 +202,12 @@
   margin-top: 0;
 }
 
+.account-form__note {
+  margin: -0.2rem 0 0.6rem;
+  color: var(--portal-muted);
+  font-size: var(--portal-text-sm);
+}
+
 .account-form__actions {
   display: flex;
   justify-content: flex-end;
