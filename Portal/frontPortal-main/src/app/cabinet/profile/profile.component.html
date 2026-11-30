@@ -88,8 +88,19 @@
 
               <mat-form-field appearance="outline" class="profile-field profile-field--full" *ngIf="isDoctor">
                 <mat-label>Spécialité</mat-label>
-                <mat-select name="specialite" [(ngModel)]="editableUser.specialite">
-                  <mat-option *ngFor="let s of specialites" [value]="s.slug">{{ s.label }}</mat-option>
+                <mat-select name="specialite" [(ngModel)]="editableUser.specialite" panelClass="select-search-panel"
+                            (openedChange)="onSpecialtyPanel($event, specialtySearch)">
+                  <mat-select-trigger>{{ specialtyLabel(editableUser.specialite) }}</mat-select-trigger>
+                  <div class="select-search">
+                    <mat-icon aria-hidden="true">search</mat-icon>
+                    <input #specialtySearch type="text" [(ngModel)]="specialtyQuery" [ngModelOptions]="{ standalone: true }"
+                           placeholder="Rechercher (ex. cœur, pédiatre)" aria-label="Rechercher une spécialité"
+                           autocomplete="off" (keydown)="onSpecialtySearchKeydown($event)">
+                  </div>
+                  <mat-option *ngFor="let s of filteredSpecialites(editableUser.specialite)" [value]="s.slug">
+                    {{ s.label }}<span class="select-search__hint" *ngIf="s.hint"> · {{ s.hint }}</span>
+                  </mat-option>
+                  <div class="select-search__empty" *ngIf="!filteredSpecialites(editableUser.specialite).length">Aucune spécialité trouvée</div>
                 </mat-select>
                 <mat-hint>Affichée aux patients qui prennent rendez-vous et en en-tête de vos documents.</mat-hint>
               </mat-form-field>

@@ -5,7 +5,7 @@ import { TokenService } from '../../core/auth/token.service';
 import { AccountService } from '../../core/services/account.service';
 import { UserEntity } from 'src/models/userEntity';
 import { GOUVERNORATS } from 'src/models/gouvernorats';
-import { Specialite } from 'src/models/specialite';
+import { Specialite, searchSpecialites, specialiteLabel } from 'src/models/specialite';
 import { SpecialiteService } from '../../core/services/specialite.service';
 
 type ProfileSection = 'infos' | 'password' | 'horaires' | 'secretariat';
@@ -60,6 +60,34 @@ export class ProfileComponent implements OnInit {
     ];
     if (this.isDoctor) {
       this.sections.push({ value: 'secretariat', label: 'Mon secrétariat', hint: 'Comptes de vos secrétaires', icon: 'support_agent' });
+    }
+  }
+
+  /** Search box inside the specialty select. */
+  specialtyQuery = '';
+
+  /** Specialties matching the search; the selected one always stays listed. */
+  filteredSpecialites(current: string | null | undefined): Specialite[] {
+    return searchSpecialites(this.specialites, this.specialtyQuery, current);
+  }
+
+  specialtyLabel(slug: string | null | undefined): string {
+    return specialiteLabel(this.specialites, slug);
+  }
+
+  /** Focus the search box when the list opens; clear it when it closes. */
+  onSpecialtyPanel(open: boolean, search: HTMLInputElement): void {
+    if (open) {
+      setTimeout(() => search.focus());
+    } else {
+      this.specialtyQuery = '';
+    }
+  }
+
+  /** Typing goes to the search box; arrows, Enter, Escape and Tab still drive the list. */
+  onSpecialtySearchKeydown(event: KeyboardEvent): void {
+    if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Tab'].indexOf(event.key) === -1) {
+      event.stopPropagation();
     }
   }
 

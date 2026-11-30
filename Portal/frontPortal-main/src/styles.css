@@ -1866,3 +1866,42 @@ html {
 .auth-field.mat-focused .mat-mdc-form-field-icon-prefix > .mat-icon {
   color: var(--portal-accent-strong);
 }
+
+/* Search box at the top of a long mat-select (e.g. specialties). */
+.select-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--portal-surface);
+  border-bottom: 1px solid var(--portal-border);
+}
+.select-search mat-icon {
+  color: var(--portal-muted);
+  flex: none;
+}
+.select-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: var(--portal-text-sm);
+  color: var(--portal-text);
+}
+.select-search input::placeholder {
+  color: var(--portal-muted);
+}
+.select-search__hint {
+  color: var(--portal-muted);
+  font-size: var(--portal-text-xs);
+}
+.select-search__empty {
+  padding: 14px 16px;
+  color: var(--portal-muted);
+  font-size: var(--portal-text-sm);
+}

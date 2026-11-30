@@ -31,8 +31,19 @@
     <mat-form-field appearance="outline" class="auth-field">
       <mat-label>Spécialité</mat-label>
       <mat-icon matPrefix>medical_services</mat-icon>
-      <mat-select formControlName="specialite" required>
-        <mat-option *ngFor="let s of specialites" [value]="s.slug">{{ s.label }}</mat-option>
+      <mat-select formControlName="specialite" required panelClass="select-search-panel"
+                  (openedChange)="onSpecialtyPanel($event, specialtySearch)">
+        <mat-select-trigger>{{ specialtyLabel(inscriptionForm.get('specialite').value) }}</mat-select-trigger>
+        <div class="select-search">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input #specialtySearch type="text" [(ngModel)]="specialtyQuery" [ngModelOptions]="{ standalone: true }"
+                 placeholder="Rechercher (ex. cœur, pédiatre)" aria-label="Rechercher une spécialité"
+                 autocomplete="off" (keydown)="onSpecialtySearchKeydown($event)">
+        </div>
+        <mat-option *ngFor="let s of filteredSpecialites(inscriptionForm.get('specialite').value)" [value]="s.slug">
+          {{ s.label }}<span class="select-search__hint" *ngIf="s.hint"> · {{ s.hint }}</span>
+        </mat-option>
+        <div class="select-search__empty" *ngIf="!filteredSpecialites(inscriptionForm.get('specialite').value).length">Aucune spécialité trouvée</div>
       </mat-select>
       <mat-hint>Affichée aux patients et sur vos documents.</mat-hint>
       <mat-error>Choisissez votre spécialité</mat-error>

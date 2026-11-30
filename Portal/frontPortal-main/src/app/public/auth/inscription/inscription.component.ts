@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { AccountService } from '../../../core/services/account.service';
 import { SpecialiteService } from '../../../core/services/specialite.service';
-import { Specialite } from 'src/models/specialite';
+import { Specialite, searchSpecialites, specialiteLabel } from 'src/models/specialite';
 
 /** Staff sign-up page (médecin or secrétaire). */
 @Component({
@@ -42,6 +42,34 @@ export class InscriptionComponent {
       role: ['Medecin']
     });
     this.inscriptionForm.valueChanges.subscribe(() => this.formError = '');
+  }
+
+  /** Search box inside the specialty select. */
+  specialtyQuery = '';
+
+  /** Specialties matching the search; the selected one always stays listed. */
+  filteredSpecialites(current: string | null | undefined): Specialite[] {
+    return searchSpecialites(this.specialites, this.specialtyQuery, current);
+  }
+
+  specialtyLabel(slug: string | null | undefined): string {
+    return specialiteLabel(this.specialites, slug);
+  }
+
+  /** Focus the search box when the list opens; clear it when it closes. */
+  onSpecialtyPanel(open: boolean, search: HTMLInputElement): void {
+    if (open) {
+      setTimeout(() => search.focus());
+    } else {
+      this.specialtyQuery = '';
+    }
+  }
+
+  /** Typing goes to the search box; arrows, Enter, Escape and Tab still drive the list. */
+  onSpecialtySearchKeydown(event: KeyboardEvent): void {
+    if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Tab'].indexOf(event.key) === -1) {
+      event.stopPropagation();
+    }
   }
 
   get passwordValue(): string {
