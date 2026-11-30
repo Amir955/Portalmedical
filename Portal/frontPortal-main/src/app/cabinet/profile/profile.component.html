@@ -89,7 +89,7 @@
               <mat-form-field appearance="outline" class="profile-field profile-field--full" *ngIf="isDoctor">
                 <mat-label>Spécialité</mat-label>
                 <input matInput name="specialite" [(ngModel)]="editableUser.specialite" [matAutocomplete]="specialtyAuto"
-                       placeholder="Tapez pour chercher (ex. cœur, pédiatre)" autocomplete="off" (blur)="resolveSpecialtyText()">
+                       placeholder="Tapez pour chercher (ex. cardiologue, pédiatre)" autocomplete="off" (blur)="resolveSpecialtyText()">
                 <mat-icon matSuffix aria-hidden="true">arrow_drop_down</mat-icon>
                 <mat-autocomplete #specialtyAuto="matAutocomplete" [displayWith]="specialtyDisplay" autoActiveFirstOption>
                   <mat-option *ngFor="let s of specialtySuggestions(editableUser.specialite)" [value]="s.slug">
