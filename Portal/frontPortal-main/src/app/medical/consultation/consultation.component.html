@@ -98,7 +98,61 @@
             <p *ngIf="patient.matriculeCnam"><strong>Matricule :</strong> {{ patient.matriculeCnam }}</p>
             <p *ngIf="patient.apci"><span class="apci-badge">APCI</span> {{ patient.apciAffection }}</p>
             <a [routerLink]="['/patients', patient.id]" class="context-link">Modifier la couverture CNAM</a>
+            <div class="cnam-actions">
+              <button type="button" class="secondary-btn" (click)="openCnamForm('bulletin')">Bulletin de soins CNAM</button>
+              <button type="button" class="secondary-btn" *ngIf="patient.apci" (click)="openCnamForm('apci')">Demande d’admission APCI</button>
+            </div>
           </div>
+
+          <!-- Official CNAM forms, printed pre-filled -->
+          <form class="cnam-form" *ngIf="cnamForm === 'bulletin'" (ngSubmit)="printCnamForm()" novalidate>
+            <p class="cnam-form__title">Bulletin de remboursement des frais de soins</p>
+            <p class="cnam-form__hint">Formulaire officiel CNAM : le patient, son matricule, la date et votre code CNAM sont remplis. Vérifiez, signez et mettez votre cachet.</p>
+            <div class="cnam-form__grid">
+              <mat-form-field appearance="fill">
+                <mat-label>Désignation de la consultation</mat-label>
+                <input matInput name="designation" [(ngModel)]="cnamDraft.designation" maxlength="10" placeholder="Selon la nomenclature CNAM">
+              </mat-form-field>
+              <mat-form-field appearance="fill">
+                <mat-label>Honoraires (DT)</mat-label>
+                <input matInput name="honoraires" [(ngModel)]="cnamDraft.honoraires" maxlength="12" placeholder="ex. 45,000">
+              </mat-form-field>
+            </div>
+            <label class="apci-toggle" *ngIf="patient.apci">
+              <input type="checkbox" name="bulletinApci" [(ngModel)]="cnamDraft.bulletinApci">
+              <span><strong>Soins dans le cadre de l’APCI</strong>Coche la case APCI du bulletin.</span>
+            </label>
+            <mat-form-field appearance="fill" *ngIf="patient.apci && cnamDraft.bulletinApci">
+              <mat-label>Code APCI (2 chiffres)</mat-label>
+              <input matInput name="apciCode" [(ngModel)]="cnamDraft.apciCode" maxlength="2" placeholder="Selon la liste CNAM des APCI">
+            </mat-form-field>
+            <div class="form-actions">
+              <button type="button" class="secondary-btn" (click)="cnamForm = null">Annuler</button>
+              <button type="submit" class="primary-btn" [disabled]="generatingPdf">{{ generatingPdf ? 'Génération…' : 'Imprimer le bulletin' }}</button>
+            </div>
+          </form>
+
+          <form class="cnam-form" *ngIf="cnamForm === 'apci'" (ngSubmit)="printCnamForm()" novalidate>
+            <p class="cnam-form__title">Demande d’admission en APCI</p>
+            <p class="cnam-form__hint">Formulaire officiel CNAM : votre nom, votre code CNAM, le patient, son identifiant et la date sont remplis. À déposer par le patient dans les 15 jours, avec les résultats d’examens.</p>
+            <mat-form-field appearance="fill" class="full-width">
+              <mat-label>Diagnostic</mat-label>
+              <input matInput name="apciDiagnostic" [(ngModel)]="cnamDraft.apciDiagnostic" maxlength="200">
+            </mat-form-field>
+            <mat-form-field appearance="fill">
+              <mat-label>Code APCI (2 chiffres)</mat-label>
+              <input matInput name="apciCode" [(ngModel)]="cnamDraft.apciCode" maxlength="2" placeholder="Selon la liste CNAM des APCI">
+            </mat-form-field>
+            <mat-form-field appearance="fill" class="full-width">
+              <mat-label>Rapport médical (observation)</mat-label>
+              <textarea matInput name="apciObservation" rows="6" [(ngModel)]="cnamDraft.apciObservation" maxlength="1500"
+                        placeholder="Observation clinique, traitement envisagé, modalités de suivi clinique et paraclinique"></textarea>
+            </mat-form-field>
+            <div class="form-actions">
+              <button type="button" class="secondary-btn" (click)="cnamForm = null">Annuler</button>
+              <button type="submit" class="primary-btn" [disabled]="generatingPdf">{{ generatingPdf ? 'Génération…' : 'Imprimer la demande' }}</button>
+            </div>
+          </form>
         </div>
       </mat-card>
 

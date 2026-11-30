@@ -827,3 +827,35 @@
   padding-top: 0.75rem;
   border-top: 1px solid var(--portal-border);
 }
+
+.cnam-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.cnam-form {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--portal-border);
+  border-radius: 12px;
+  background: var(--portal-background);
+}
+.cnam-form__title {
+  margin: 0;
+  color: var(--portal-primary);
+  font-weight: 800;
+}
+.cnam-form__hint {
+  margin: 0 0 0.5rem;
+  color: var(--portal-muted);
+  font-size: var(--portal-text-sm);
+}
+.cnam-form__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+}

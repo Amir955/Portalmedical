@@ -5,7 +5,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Subscription } from 'rxjs';
 import { Patient } from 'src/models/Patient';
 import { FicheConsultation } from 'src/models/FicheConsultation';
-import { ConsultationService, DocumentPdfType } from '../../core/services/consultation.service';
+import { CnamFormType, ConsultationService, DocumentPdfType } from '../../core/services/consultation.service';
 import { PatientService } from '../../core/services/patient.service';
 import { SpecialiteService } from '../../core/services/specialite.service';
 import {
@@ -111,6 +111,51 @@ export class ConsultationComponent implements OnInit, OnDestroy {
     return value ? labels[value] || '' : '';
   }
 
+  /** Official CNAM form being prepared for the active patient (printed pre-filled). */
+  cnamForm: 'bulletin' | 'apci' | null = null;
+  cnamDraft = {
+    designation: '',
+    honoraires: '',
+    bulletinApci: false,
+    apciCode: '',
+    apciDiagnostic: '',
+    apciObservation: ''
+  };
+
+  openCnamForm(form: 'bulletin' | 'apci'): void {
+    const patient = this.selectedPatient;
+    this.cnamDraft = {
+      designation: '',
+      honoraires: '',
+      bulletinApci: !!(patient && patient.apci),
+      apciCode: '',
+      apciDiagnostic: (patient && patient.apciAffection) || '',
+      apciObservation: ''
+    };
+    this.cnamForm = form;
+  }
+
+  printCnamForm(): void {
+    if (!this.selectedPatient || !this.cnamForm || this.generatingPdf) {
+      return;
+    }
+    const type: CnamFormType = this.cnamForm === 'apci' ? 'demande-apci' : 'bulletin-soins';
+    const label = this.cnamForm === 'apci' ? 'de la demande APCI' : 'du bulletin de soins';
+    this.generatingPdf = true;
+    this.consultationService.downloadDocumentPdf(this.selectedPatient.id, type, this.cnamDraft).subscribe(
+      (blob) => {
+        this.generatingPdf = false;
+        this.saveBlob(blob, this.getFileName(type + '-cnam'));
+        this.toast.success(`PDF ${label} généré`);
+        this.cnamForm = null;
+      },
+      () => {
+        this.generatingPdf = false;
+        this.toast.error(`Impossible de générer le PDF ${label}`);
+      }
+    );
+  }
+
   /** This prescription is for the patient's APCI condition (prints the APCI band). */
   ordonnanceApci = false;
 
@@ -174,6 +219,7 @@ export class ConsultationComponent implements OnInit, OnDestroy {
             matriculecnam: patient.matriculeCnam || ''
           });
           this.ordonnanceApci = false;
+          this.cnamForm = null;
           this.loadHistory(patient.id);
           this.syncTemplatesWithPatient(patient);
         } else {

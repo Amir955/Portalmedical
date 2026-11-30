@@ -28,7 +28,7 @@ export class ConsultationService {
   }
 
   /** Certificates and letters share one endpoint; type is the document key. */
-  downloadDocumentPdf(patientId: number, type: DocumentPdfType, payload: unknown): Observable<Blob> {
+  downloadDocumentPdf(patientId: number, type: DocumentPdfType | CnamFormType, payload: unknown): Observable<Blob> {
     return this.http.post(this.documentsUrl + 'patient/' + patientId + '/' + type + '/pdf', payload, {
       responseType: 'blob'
     });
@@ -36,3 +36,5 @@ export class ConsultationService {
 }
 
 export type DocumentPdfType = 'certificat-medical' | 'certificat-aptitude' | 'lettre';
+/** Official CNAM forms printed pre-filled. */
+export type CnamFormType = 'demande-apci' | 'bulletin-soins';

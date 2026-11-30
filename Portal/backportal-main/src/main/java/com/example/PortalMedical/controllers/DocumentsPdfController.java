@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.PortalMedical.DTO.DocumentPdfRequest;
+import com.example.PortalMedical.Services.CnamFormService;
 import com.example.PortalMedical.Services.ConsultationContextService;
 import com.example.PortalMedical.Services.MedicalPdfService;
 import com.example.PortalMedical.enteties.PatientEntity;
@@ -31,6 +32,9 @@ public class DocumentsPdfController {
 
 	@Autowired
 	private MedicalPdfService medicalPdfService;
+
+	@Autowired
+	private CnamFormService cnamFormService;
 
 	@PostMapping(value = "/patient/{patientId}/{type}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
 	public ResponseEntity<byte[]> generate(@PathVariable long patientId, @PathVariable String type,
@@ -52,6 +56,14 @@ public class DocumentsPdfController {
 		case "lettre":
 			pdf = medicalPdfService.buildLettre(doctor, patient, request);
 			prefix = "lettre-confrere";
+			break;
+		case "demande-apci":
+			pdf = cnamFormService.buildDemandeApci(doctor, patient, request);
+			prefix = "demande-apci-cnam";
+			break;
+		case "bulletin-soins":
+			pdf = cnamFormService.buildBulletinSoins(doctor, patient, request);
+			prefix = "bulletin-soins-cnam";
 			break;
 		default:
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown document type");

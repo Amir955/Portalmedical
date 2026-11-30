@@ -17,6 +17,62 @@ public class DocumentPdfRequest {
 	private String resume;
 	private String request;
 
+	// Official CNAM forms (CnamFormService): demande d'admission en APCI and bulletin de soins
+	private String apciDiagnostic;
+	private String apciCode;
+	private String apciObservation;
+	private String designation;
+	private String honoraires;
+	private boolean bulletinApci;
+
+	public String getApciDiagnostic() {
+		return apciDiagnostic;
+	}
+
+	public void setApciDiagnostic(String apciDiagnostic) {
+		this.apciDiagnostic = apciDiagnostic;
+	}
+
+	public String getApciCode() {
+		return apciCode;
+	}
+
+	public void setApciCode(String apciCode) {
+		this.apciCode = apciCode;
+	}
+
+	public String getApciObservation() {
+		return apciObservation;
+	}
+
+	public void setApciObservation(String apciObservation) {
+		this.apciObservation = apciObservation;
+	}
+
+	public String getDesignation() {
+		return designation;
+	}
+
+	public void setDesignation(String designation) {
+		this.designation = designation;
+	}
+
+	public String getHonoraires() {
+		return honoraires;
+	}
+
+	public void setHonoraires(String honoraires) {
+		this.honoraires = honoraires;
+	}
+
+	public boolean isBulletinApci() {
+		return bulletinApci;
+	}
+
+	public void setBulletinApci(boolean bulletinApci) {
+		this.bulletinApci = bulletinApci;
+	}
+
 	public String getRepos() {
 		return repos;
 	}
