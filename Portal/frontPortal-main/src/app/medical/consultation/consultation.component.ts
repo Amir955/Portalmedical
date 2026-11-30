@@ -100,6 +100,17 @@ export class ConsultationComponent implements OnInit, OnDestroy {
 
   generatingPdf = false;
 
+  /** Labels of the patient's CNAM scheme (filière). */
+  regimeLabel(value: string | null | undefined): string {
+    const labels: { [key: string]: string } = {
+      FILIERE_PUBLIQUE: 'Filière publique',
+      FILIERE_PRIVEE: 'Filière privée (médecin de famille)',
+      REMBOURSEMENT: 'Remboursement des frais',
+      NON_ASSURE: 'Non assuré CNAM'
+    };
+    return value ? labels[value] || '' : '';
+  }
+
   /** This prescription is for the patient's APCI condition (prints the APCI band). */
   ordonnanceApci = false;
 

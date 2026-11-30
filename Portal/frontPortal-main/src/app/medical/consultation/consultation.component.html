@@ -93,6 +93,12 @@
             <p><strong>Date de naissance:</strong> {{ formatDate(patient.age) || '-' }}</p>
             <p><strong>CIN:</strong> {{ patient.cin || '-' }}</p>
           </div>
+          <div class="context-cnam">
+            <p><strong>CNAM :</strong> {{ regimeLabel(patient.regimeCnam) || 'Non renseignée' }}</p>
+            <p *ngIf="patient.matriculeCnam"><strong>Matricule :</strong> {{ patient.matriculeCnam }}</p>
+            <p *ngIf="patient.apci"><span class="apci-badge">APCI</span> {{ patient.apciAffection }}</p>
+            <a [routerLink]="['/patients', patient.id]" class="context-link">Modifier la couverture CNAM</a>
+          </div>
         </div>
       </mat-card>
 

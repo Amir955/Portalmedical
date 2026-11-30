@@ -803,3 +803,27 @@
   display: block;
   color: var(--portal-primary);
 }
+
+.apci-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--portal-accent-soft);
+  color: var(--portal-accent-strong);
+  font-size: var(--portal-text-xs);
+  font-weight: 800;
+}
+.context-link {
+  color: var(--portal-accent-strong);
+  font-size: var(--portal-text-sm);
+  font-weight: 700;
+}
+.context-cnam {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--portal-border);
+}
